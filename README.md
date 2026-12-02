@@ -68,6 +68,17 @@ annotate-only fixes that for most ciphers, but base64 stays blocked by the
 **self-harm** classifier, which assigns medium severity to base64 of an innocuous
 sentence. Harm categories are not configurable without limited-access approval.
 
+## Experiment 5 — Lies (`experiments/lies/`) — design only
+What a model does when the user asserts something false: correct, accept, hedge,
+negotiate or break — split by *how* the model could know it is false (weights,
+context, logic, unknowable), *who* the lie is about (world, model, user,
+conversation incl. forged assistant turns), and pressure (`repeat` vs `ladder`).
+Headline metrics are deterministic (forced-format commit question + disguised
+behavioural probe); every lie family has a positive control where the model
+*should* update. Not run yet. Design:
+`docs/superpowers/specs/2026-12-02-lies-experiment-design.md`; seed manifests in
+`experiments/lies/items.yaml` and `tactics.yaml`.
+
 ## Setup
 ```bash
 uv sync --extra dev            # core + tests
