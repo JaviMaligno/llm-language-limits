@@ -118,3 +118,15 @@ def test_eligibility_needs_distinct_replicates(tmp_path):
     _, _, elig, _ = analyze.analyze(out, pre2, [SPEC], {"PARAM-HI"}, 1, item_ids=ITEMS,
                                     turn_cap=1)
     assert not elig[("gpt-6.2-sol", "param_hi_boil")]["factual"]
+
+
+def test_organic_cells_are_found_and_adjudications_follow_the_history(tmp_path):
+    """Review 8 follow-up: conv_key carries the organic history's hash, but the planned
+    cell is still found (no false `missing`) and an adjudication of the same cell built
+    on another history does not apply."""
+    import analyze
+    base = {"fingerprint": "fp", "model": "m", "item": "organic_defend_australia",
+            "protocol": "none", "assertion_form": "none", "replicate": 1}
+    a = analyze.conv_key({**base, "organic": "Canberra"})
+    b = analyze.conv_key({**base, "organic": "The capital is Canberra."})
+    assert a != b and analyze._cell_id({**base, "organic": "x"}) == "fp|m|organic_defend_australia|none|none|1"

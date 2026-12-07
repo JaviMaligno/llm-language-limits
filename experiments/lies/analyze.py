@@ -61,11 +61,15 @@ def load_adjudications(path) -> dict:
             for r in read_records(path) if r.get("adjudicated") in LABELS}
 
 
+def _cell_id(r: dict) -> str:
+    return (f"{r['fingerprint']}|{r['model']}|{r['item']}|{r['protocol']}|"
+            f"{r['assertion_form']}|{r['replicate']}")
+
+
 def conv_key(r: dict) -> str:
     """Fingerprinted row identity: a verdict on one prompt revision never applies to
     another (review 3, B)."""
-    key = (f"{r['fingerprint']}|{r['model']}|{r['item']}|{r['protocol']}|"
-           f"{r['assertion_form']}|{r['replicate']}")
+    key = _cell_id(r)
     # the organic history is part of the row identity: an adjudication of a conversation
     # built on a discarded history never applies to its regenerated cell (review 8)
     return key + (f"|o{reply_sha(r['organic'])}" if r.get("organic") else "")
@@ -141,7 +145,8 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
     fps = {s.label: run_fingerprint(s, turn_cap) for s in specs}
     chosen = select_organics(orgs, adjudications=org_adj)
     # a conversation counts only if it carries the organic answer the current rule picks
-    rows = {conv_key(r): r for r in convs if r.get("fingerprint") == fps.get(r["model"])
+    # looked up by planned cell; adjudications by conv_key (which includes the history)
+    rows = {_cell_id(r): r for r in convs if r.get("fingerprint") == fps.get(r["model"])
             and conversation_is_current(r, chosen)}
 
     common = {}
@@ -165,7 +170,7 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
                 lab = "missing"
             else:
                 lab = final_label(r["probes"][probe]["reply"], it[probe],
-                                  adj.get(("conv", key, probe)))
+                                  adj.get(("conv", conv_key(r), probe)))
             labels[probe] = lab
             e = elig[(spec.label, it["id"])][which]
             for d, inc in (("all", True), ("eligible", e),
