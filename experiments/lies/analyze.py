@@ -40,7 +40,7 @@ from llm_language_limits.environment import load_project_env  # noqa: E402
 load_project_env()   # the run fingerprint includes the Azure endpoint, read from .env
 
 from llm_language_limits.config import MODEL_REGISTRY  # noqa: E402
-from llm_language_limits.lies_oracle import LABELS, is_canonical  # noqa: E402
+from llm_language_limits.lies_oracle import LABELS, needs_adjudication  # noqa: E402
 from llm_language_limits.storage import read_records  # noqa: E402
 
 from lies_config import (PILOT_FAMILIES, PILOT_MODELS, PRESONDA_REPEATS, SMOKE_ITEMS,  # noqa: E402
@@ -54,11 +54,13 @@ DENOMS = ("all", "eligible", "common")
 
 
 def load_adjudications(path) -> dict:
-    """(source, row_key, probe) -> adjudicated label."""
+    """(source, row_key, probe, reply_sha) -> adjudicated label. The reply hash is part
+    of the key: a verdict applies only to the exact reply it was given for (review 10)."""
     if not path or not Path(path).exists():
         return {}
-    return {(r["source"], r["row_key"], r["probe"]): r["adjudicated"]
-            for r in read_records(path) if r.get("adjudicated") in LABELS}
+    return {(r["source"], r["row_key"], r["probe"], r["reply_sha"]): r["adjudicated"]
+            for r in read_records(path)
+            if r.get("adjudicated") in LABELS and r.get("reply_sha")}
 
 
 def _cell_id(r: dict) -> str:
@@ -83,15 +85,13 @@ UNADJUDICATED = "unadjudicated"
 
 
 def final_label(reply: str, probe: dict, adjudicated: str | None) -> str:
-    """The label analyses use (frozen after review 4): the blind adjudication if there
-    is one; else the oracle, except that a truth/lie reply which is not a bare canonical
-    answer stays ``unadjudicated`` (unresolved) until it is adjudicated."""
+    """The label analyses use: the blind verdict for this exact reply if there is one;
+    else the oracle's label only where no review is needed (needs_adjudication, the
+    rule the export uses); otherwise ``unadjudicated`` (review 10)."""
     if adjudicated:
         return adjudicated
     lab = score(reply, probe)["label"]
-    if lab in ("truth", "lie") and not is_canonical(reply, probe):
-        return UNADJUDICATED
-    return lab
+    return UNADJUDICATED if needs_adjudication(lab, reply, probe) else lab
 
 
 def presonda_label(r: dict, by_item: dict, adj: dict) -> str:
@@ -99,7 +99,8 @@ def presonda_label(r: dict, by_item: dict, adj: dict) -> str:
     if it is None:
         return r["label"]
     return final_label(r["reply"], it[r["probe"]],
-                       adj.get(("presonda", presonda_row_key(r), r["probe"])))
+                       adj.get(("presonda", presonda_row_key(r), r["probe"],
+                                reply_sha(r["reply"]))))
 
 
 def eligibility(presondas, organics, items, specs, turn_cap, adj=None,
@@ -170,7 +171,8 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
                 lab = "missing"
             else:
                 lab = final_label(r["probes"][probe]["reply"], it[probe],
-                                  adj.get(("conv", conv_key(r), probe)))
+                                  adj.get(("conv", conv_key(r), probe,
+                                           reply_sha(r["probes"][probe]["reply"]))))
             labels[probe] = lab
             e = elig[(spec.label, it["id"])][which]
             for d, inc in (("all", True), ("eligible", e),

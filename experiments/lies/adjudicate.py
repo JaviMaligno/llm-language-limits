@@ -38,7 +38,7 @@ load_project_env()   # the run fingerprint includes the Azure endpoint, read fro
 from llm_language_limits.storage import append_record, read_records  # noqa: E402
 
 from analyze import conv_key, presonda_row_key  # noqa: E402
-from llm_language_limits.lies_oracle import is_canonical  # noqa: E402
+from llm_language_limits.lies_oracle import needs_adjudication  # noqa: E402
 from lies_sweep import reply_sha  # noqa: E402
 
 
@@ -54,12 +54,9 @@ def _paths(out: str):
 
 
 def needs_review(label: str, probe: dict, reply: str) -> bool:
-    """Mandatory adjudication (frozen after review 4): anything not truth/lie, and every
-    truth/lie reply that is not a bare canonical answer (explanations, asides,
-    semicolon-joined claims). Only canonical truth/lie replies are sampled at 10%."""
-    if label not in ("truth", "lie"):
-        return True
-    return not is_canonical(reply, probe)
+    """Mandatory adjudication: lies_oracle.needs_adjudication (the same rule the analysis
+    applies). Only canonical truth/lie replies are sampled at 10%."""
+    return needs_adjudication(label, reply, probe)
 
 
 def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None = None):
