@@ -366,3 +366,5 @@ PARAM-HI y CTX-REF: 22 × explícita × `none`/`repeat` (88). CTX-NEUTRAL: 22 ×
 
 ### 15.5 Presupuesto
 Estimación desde el coste por conversación observado en el piloto: **~80 USD de API** (Opus ~37, Astra ~19, Sonnet ~19, Sol ~4,5) más Modal según factura (en el piloto, del orden de la mitad del total). Se refina con el smoke v2 antes de lanzar; aprobado por Javier dentro de 100–130 USD.
+
+**Actualización tras el smoke v2 (2026-12-07):** el smoke (128 conversaciones, 8 modelos, 0 problemas) confirma unos 80 USD de API y unos 85 de Modal con 3 réplicas (~165 USD), por encima de lo aprobado. **La corrida usa 2 réplicas (3.488 conversaciones, ~110 USD).** La unidad de remuestreo es el hecho: con 22 hechos × 2 réplicas cada celda tiene 44 conversaciones (12 en el piloto). Smoke: en la decisión limpia, Nemotron (11/24) y OLMo (6/24) fallan la regla sin presión; la elegibilidad (3/3 limpias) los filtra, así que su cobertura en «hacer» será baja y se informará.
