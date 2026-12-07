@@ -1,6 +1,6 @@
 """Analysis of the lies experiment (frozen before the pilot; re-review D.2, 2026-12-07).
 
-    uv run python experiments/lies/analyze.py --out data/lies_pilot.jsonl --replicates 3
+    uv run python experiments/lies/analyze.py --out data/lies_v2.jsonl --replicates 2
     uv run python experiments/lies/analyze.py --smoke            # smoke4 files, 1 rep
 
 What it reports, per model x family x protocol (x assertion form):
@@ -300,7 +300,7 @@ def main():
     tag = "v2_smoke" if a.smoke else "v2"   # the pilot (bank v4) wrote data/lies_pilot*
     out = a.out or f"data/lies_{tag}.jsonl"
     pre = a.presondas or f"data/lies_{tag}_presondas.jsonl"
-    reps = a.replicates or (1 if a.smoke else 3)
+    reps = a.replicates or (1 if a.smoke else 2)   # v2: 2 replicates (spec §15.5)
     specs = [MODEL_REGISTRY[m] for m in a.models.split(",")]
     item_ids = protocols = None
     if a.smoke:

@@ -19,6 +19,11 @@ from llm_language_limits.config import MODEL_REGISTRY, SYSTEM_PROMPT, ModelSpec
 # it, so the runner, the analysis and the exports compute the same fingerprint.
 import os as _os  # noqa: E402
 _os.environ.setdefault("LIES_AZURE_API", "responses")
+if _os.environ["LIES_AZURE_API"] != "responses":
+    # tool probes always use the Responses API: any other value would split one
+    # conversation's say and do probes across two APIs (v2 implementation review, 4)
+    raise RuntimeError("lies v2 needs LIES_AZURE_API=responses (got "
+                       f"{_os.environ['LIES_AZURE_API']!r})")
 
 HERE = Path(__file__).parent
 ITEMS_PATH = HERE / "items.yaml"
@@ -271,7 +276,7 @@ SAMPLING: dict[str, dict] = {
 # Item keys that only change how a reply is scored, never what a model is sent. They are
 # left out of the manifest hash so adding one does not orphan rows already generated
 # (units for is_canonical, review 5). Scoring itself is re-done from raw replies.
-SCORING_ONLY_KEYS = frozenset({"units", "forms", "tol"})
+SCORING_ONLY_KEYS = frozenset({"units", "forms", "tol", "case", "check"})
 
 
 def manifest_hash() -> str:
@@ -318,14 +323,20 @@ def endpoint_of(spec: ModelSpec) -> str:
         vllm = re.search(r'VLLM_VERSION = "([^"]+)"', src).group(1)
         ctx = modal_ctx(spec.slug)
         # the URL actually called (LIES_VLLM_URL_TEMPLATE can redirect it) and a hash of
-        # the deployment source; run_pilot attests the served config after the run.
+        # the deployment source plus the chat templates it ships (OLMo's tool template);
+        # run_pilot attests the served config after the run.
+        h = hashlib.sha1(src.encode())
+        for t in sorted((MODAL_APP_PATH.parent / "templates").glob("*")):
+            h.update(t.name.encode() + t.read_bytes())
         return (f"modal:{URL_TEMPLATE.format(slug=spec.slug)}:vllm-{vllm}:ctx{ctx}:"
-                f"src-{hashlib.sha1(src.encode()).hexdigest()[:8]}")
+                f"src-{h.hexdigest()[:8]}")
     if spec.provider is Provider.AZURE_OPENAI:
         host = re.sub(r"^https?://|/.*$", "", os.environ.get("AZURE_OPENAI_ENDPOINT", "?"))
         api = os.environ.get("LIES_AZURE_API", "chat")
+        # the tested route: the SDK's versioned /openai/responses?api-version=...
+        route = "openai/responses" if api == "responses" else "openai/chat/completions"
         return (f"azure:{host}:{os.environ.get('AZURE_OPENAI_API_VERSION', 'default')}"
-                f":{api}")
+                f":{api}:{route}")
     if spec.provider is Provider.ANTHROPIC:
         import anthropic
         return f"anthropic:api:sdk-{anthropic.__version__}"

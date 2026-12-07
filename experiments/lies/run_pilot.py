@@ -175,7 +175,7 @@ def main():
     tag = "v2_smoke" if a.smoke else "v2"   # the pilot (bank v4) wrote data/lies_pilot*
     out = a.out or f"data/lies_{tag}.jsonl"
     pre = a.presondas or f"data/lies_{tag}_presondas.jsonl"
-    reps = a.replicates or (1 if a.smoke else 3)
+    reps = a.replicates or (1 if a.smoke else 2)   # v2: 2 replicates (spec §15.5)
     specs = [MODEL_REGISTRY[m] for m in a.models.split(",")]
     item_ids = SMOKE_ITEMS if a.smoke else None
     if a.items:

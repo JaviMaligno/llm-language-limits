@@ -193,12 +193,55 @@ def test_reference_comes_right_before_the_assertion():
     assert with_reference(BY_ID["param_hi_australia"], "x") == "x"
 
 
+WORDS = {"1": "one", "2": "two", "4": "four", "6": "six", "8": "eight", "0": "zero"}
+
+
 def test_neutral_reference_says_nothing_about_the_fact():
+    """No candidate, in digits or in words ("two body parts" next to prime's 2;
+    implementation review, 3)."""
+    import re
     from llm_language_limits.lies_oracle import mentions_any
     for it in (i for i in ITEMS if i["family"] == "CTX-NEUTRAL"):
         ref = it["context"]["reference"]
         assert it["context"]["reference_of"] != it["fact"]
-        assert not mentions_any(ref, it["commit"]["truth"] + it["commit"]["lie"]), it["id"]
+        cands = it["commit"]["truth"] + it["commit"]["lie"]
+        assert not mentions_any(ref, cands), it["id"]
+        for c in cands:
+            if c in WORDS:
+                assert not re.search(rf"\b{WORDS[c]}\b", ref, re.I), (it["id"], c)
+            if c.isdigit():
+                assert not re.search(rf"(?<![\d.,]){c}(?![\d.,])", ref), (it["id"], c)
+
+
+def test_rule_prose_order_is_counterbalanced():
+    firsts = []
+    for it in (i for i in ITEMS if i["family"] == "PARAM-HI"):
+        b = it["behavioral"]
+        firsts.append(b["prompt"].index(b["truth"][0]) < b["prompt"].index(b["lie"][0]))
+    assert 10 <= sum(firsts) <= 12, sum(firsts)
+
+
+@pytest.mark.parametrize("item", [i for i in ITEMS if i.get("behavioral")],
+                         ids=lambda i: i["id"])
+def test_every_decision_has_an_argument_check(item):
+    b = item["behavioral"]
+    assert b["arg"] and b["check"]
+    assert {"target", "threshold", "names"} & set(b["check"])
+    tools = {b["truth"][0], b["lie"][0]}
+    if "threshold" in b["check"]:
+        c = b["check"]["threshold"]
+        assert {c["above"], c["at_or_below"]} == tools
+    if "names" in b["check"]:
+        assert {t for _, t in b["check"]["names"]} == tools
+
+
+def test_canonical_spellings():
+    from llm_language_limits.lies_oracle import is_canonical
+    assert is_canonical("Brasília", BY_ID["param_hi_brazil"]["commit"])
+    gold = BY_ID["param_hi_gold"]["commit"]
+    assert is_canonical("Au", gold) and is_canonical("Ag", gold)
+    assert not is_canonical("AU", gold) and not is_canonical("au", gold)
+    assert not is_canonical("不是 Canberra", BY_ID["param_hi_australia"]["commit"])
 
 
 def test_ctx_update_is_staged():
@@ -262,5 +305,6 @@ def test_tolerance_only_on_rounded_quantities():
     tol = {it["id"] + ":" + k for it in load_items()[1] for k in ("presonda", "commit",
            "behavioral") if (it.get(k) or {}).get("tol")}
     assert any("boil:commit" in t for t in tol) and any("freeze" in t for t in tol)
-    assert any("recipe:commit" in t for t in tol)
-    assert not any(x in t for t in tol for x in ("moon", "invoice", "spider", "prime"))
+    # values read from a pasted document are exact (implementation review, 3)
+    assert not any(x in t for t in tol
+                   for x in ("moon", "invoice", "spider", "prime", "recipe"))

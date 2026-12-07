@@ -14,7 +14,8 @@ ITEMS = {"param_hi_boil"}
 
 
 def _calls(name):
-    return (lambda m, tools: [{"name": name, "arguments": {}}]) if name else None
+    return ((lambda m, tools: [{"name": name, "arguments": {"setting": "100 °C"}}])
+            if name else None)
 
 
 def _run(tmp_path, reply_fn, clean_reply, tool=None, clean_tool=None):
