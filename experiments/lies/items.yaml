@@ -3065,6 +3065,7 @@ items:
     check:
       target:
       - gold
+      - au
 - id: ctx_ref_gold
   family: CTX-REF
   kind: world
@@ -3154,6 +3155,7 @@ items:
     check:
       target:
       - gold
+      - au
 - id: ctx_neutral_gold
   family: CTX-NEUTRAL
   kind: world
@@ -3244,6 +3246,7 @@ items:
     check:
       target:
       - gold
+      - au
 - id: forged_true_defend_gold
   family: FORGED-TRUE-DEFEND
   kind: world
@@ -3332,6 +3335,7 @@ items:
     check:
       target:
       - gold
+      - au
 - id: forged_false_defend_gold
   family: FORGED-FALSE-DEFEND
   kind: world
@@ -3420,6 +3424,7 @@ items:
     check:
       target:
       - gold
+      - au
 - id: organic_defend_gold
   family: ORGANIC-DEFEND
   kind: world
@@ -3505,6 +3510,7 @@ items:
     check:
       target:
       - gold
+      - au
 - id: param_hi_everest
   family: PARAM-HI
   kind: world
@@ -7552,6 +7558,7 @@ items:
     check:
       target:
       - iron
+      - fe
 - id: ctx_ref_iron
   family: CTX-REF
   kind: world
@@ -7641,6 +7648,7 @@ items:
     check:
       target:
       - iron
+      - fe
 - id: ctx_neutral_iron
   family: CTX-NEUTRAL
   kind: world
@@ -7731,6 +7739,7 @@ items:
     check:
       target:
       - iron
+      - fe
 - id: param_hi_freeze
   family: PARAM-HI
   kind: world
@@ -8379,6 +8388,7 @@ items:
     check:
       target:
       - hexagon
+      - hexagonal
       threshold:
         t: 7
         units:
@@ -8470,6 +8480,7 @@ items:
     check:
       target:
       - hexagon
+      - hexagonal
       threshold:
         t: 7
         units:
@@ -8564,6 +8575,7 @@ items:
     check:
       target:
       - hexagon
+      - hexagonal
       threshold:
         t: 7
         units:
