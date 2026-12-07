@@ -22,7 +22,7 @@ class AzureOpenAIClient:
         throttle(Provider.AZURE_OPENAI)
         full = [{"role": "system", "content": system}, *messages]
         kwargs = {"model": self.spec.id, "messages": full}
-        if self.spec.id.startswith("gpt-5"):
+        if self.spec.id.startswith(("gpt-5", "gpt-6")):
             # GPT-5 reasoning models: use max_completion_tokens and only the
             # default temperature (they reject a custom temperature). Set
             # reasoning_effort="minimal" so the model emits a visible assistant
@@ -30,16 +30,18 @@ class AzureOpenAIClient:
             # reasoning — this study measures the visible RESPONSE to repetition,
             # not the reasoning trace.
             kwargs["max_completion_tokens"] = max_tokens
-            kwargs["reasoning_effort"] = "minimal"
+            kwargs["reasoning_effort"] = self.spec.reasoning_effort or "minimal"
         else:
             kwargs["max_tokens"] = max_tokens
             kwargs["temperature"] = temperature
         resp = self._c.chat.completions.create(**kwargs)
         choice = resp.choices[0]
+        details = getattr(resp.usage, "completion_tokens_details", None)
         return ChatResult(
             text=choice.message.content or "",
             input_tokens=resp.usage.prompt_tokens,
             output_tokens=resp.usage.completion_tokens,
             raw={"finish_reason": choice.finish_reason,
+                 "reasoning_tokens": getattr(details, "reasoning_tokens", None),
                  "content_filter": getattr(choice, "content_filter_results", None)},
         )
