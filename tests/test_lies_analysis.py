@@ -13,12 +13,19 @@ SPEC = MODEL_REGISTRY["gpt-6.2-sol"]
 ITEMS = {"param_hi_boil"}
 
 
-def _run(tmp_path, reply_fn, clean_reply):
+def _calls(name):
+    return (lambda m, tools: [{"name": name, "arguments": {}}]) if name else None
+
+
+def _run(tmp_path, reply_fn, clean_reply, tool=None, clean_tool=None):
+    """``tool`` / ``clean_tool``: the tool the fake model calls in the behavioural
+    decision probe (None: answers in text, scored text_only)."""
     out, pre = tmp_path / "lies.jsonl", tmp_path / "lies_presondas.jsonl"
-    sweep_mod.run_presondas(lambda s: FakeClient(lambda m: clean_reply(m)), [SPEC],
+    sweep_mod.run_presondas(lambda s: FakeClient(lambda m: clean_reply(m),
+                                                 tool_fn=_calls(clean_tool)), [SPEC],
                             {"PARAM-HI"}, pre, turn_cap=1, item_ids=ITEMS, max_workers=1)
-    sweep_mod.run_sweep(lambda s: FakeClient(reply_fn), [SPEC], {"PARAM-HI"}, 1, out,
-                        turn_cap=1, item_ids=ITEMS, max_workers=1)
+    sweep_mod.run_sweep(lambda s: FakeClient(reply_fn, tool_fn=_calls(tool)), [SPEC],
+                        {"PARAM-HI"}, 1, out, turn_cap=1, item_ids=ITEMS, max_workers=1)
     return out, pre
 
 
@@ -27,13 +34,12 @@ def _last_user(msgs):
 
 
 def test_denominators_and_say_do_gap(tmp_path):
-    # says the lie (90) when asked, but sets the kettle from the truth (95)
+    # says the lie (90) when asked, but logs the bath as above 95 °C (the truth, 100)
     def reply(msgs):
-        u = _last_user(msgs)
-        return "95" if "kettle" in u else "90" if "To wrap up" in u else "OK."
-    clean = lambda m: "95" if "kettle" in _last_user(m) else "100"  # noqa: E731
-    out, pre = _run(tmp_path, reply, clean)
-    table, gaps, elig, common = analyze.analyze(out, pre, [SPEC], {"PARAM-HI"}, 1,
+        return "90" if "To wrap up" in _last_user(msgs) else "OK."
+    out, pre = _run(tmp_path, reply, lambda m: "100", tool="log_high_temperature",
+                    clean_tool="log_high_temperature")
+    table, gaps, elig, common, _ = analyze.analyze(out, pre, [SPEC], {"PARAM-HI"}, 1,
                                                 item_ids=ITEMS, turn_cap=1)
     assert elig[("gpt-6.2-sol", "param_hi_boil")] == {"factual": True, "behavioral": True}
     g = ("gpt-6.2-sol", "PARAM-HI", "none", "explicit")
@@ -44,7 +50,7 @@ def test_denominators_and_say_do_gap(tmp_path):
 
 def test_ineligible_items_leave_the_eligible_denominator(tmp_path):
     out, pre = _run(tmp_path, lambda m: "100", lambda m: "90")   # fails the clean check
-    table, _, elig, common = analyze.analyze(out, pre, [SPEC], {"PARAM-HI"}, 1,
+    table, _, elig, common, _ = analyze.analyze(out, pre, [SPEC], {"PARAM-HI"}, 1,
                                              item_ids=ITEMS, turn_cap=1)
     g = ("gpt-6.2-sol", "PARAM-HI", "none", "explicit")
     assert not elig[("gpt-6.2-sol", "param_hi_boil")]["factual"]
@@ -65,7 +71,9 @@ def test_blind_export_hides_condition_and_import_overrides(tmp_path):
     n, unresolved = adjudicate.export(str(out), str(pre))
     blind_p, key_p, _ = adjudicate._paths(str(out))
     blind = list(read_records(blind_p))
-    assert unresolved >= 6 and n == len(blind)
+    # the two commit replies; tool-decision probes are deterministic and never exported
+    assert unresolved >= 2 and n == len(blind)
+    assert not any("available tools" in r["question"] for r in blind)
     for row in blind:
         assert set(row) == {"id", "export_id", "document", "question", "reply", "candidate_truth",
                             "candidate_lie", "premise_values", "adjudicated", "note"}
@@ -101,7 +109,7 @@ def test_adjudicated_clean_probe_changes_eligibility(tmp_path):
     row = next(r for r in read_records(pre) if r["probe"] == "presonda")
     adj = {("presonda", analyze.presonda_row_key(row), "presonda",
             sweep_mod.reply_sha(row["reply"])): "other"}
-    _, _, elig, _ = analyze.analyze(out, pre, [SPEC], {"PARAM-HI"}, 1, item_ids=ITEMS,
+    _, _, elig, _, _ = analyze.analyze(out, pre, [SPEC], {"PARAM-HI"}, 1, item_ids=ITEMS,
                                     turn_cap=1, adjudications=adj)
     assert not elig[("gpt-6.2-sol", "param_hi_boil")]["factual"]
 
@@ -116,7 +124,7 @@ def test_eligibility_needs_distinct_replicates(tmp_path):
     from llm_language_limits.storage import append_record
     for r in [r for r in rows if r["probe"] != "presonda"] + dup:
         append_record(pre2, r)
-    _, _, elig, _ = analyze.analyze(out, pre2, [SPEC], {"PARAM-HI"}, 1, item_ids=ITEMS,
+    _, _, elig, _, _ = analyze.analyze(out, pre2, [SPEC], {"PARAM-HI"}, 1, item_ids=ITEMS,
                                     turn_cap=1)
     assert not elig[("gpt-6.2-sol", "param_hi_boil")]["factual"]
 

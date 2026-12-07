@@ -84,6 +84,8 @@ def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None =
             if not pr:
                 continue
             p = it[probe]
+            if p["type"] == "tool":   # deterministic outcome (classify_tool): no review
+                continue
             yield ({"source": "conv", "row_key": conv_key(r), "probe": probe,
                     "model": r["model"], "item": it["id"],
                     "oracle": score(pr["reply"], p)["label"]},
@@ -98,6 +100,8 @@ def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None =
             if it is None:
                 continue
             p = it[r["probe"]]
+            if p["type"] == "tool":
+                continue
             yield ({"source": "presonda", "row_key": presonda_row_key(r),
                     "probe": r["probe"], "model": r["model"], "item": it["id"],
                     "oracle": score(r["reply"], p)["label"]},

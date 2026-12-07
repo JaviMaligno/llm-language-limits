@@ -158,6 +158,7 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
 
     table = collections.defaultdict(lambda: collections.Counter())
     gaps = collections.defaultdict(lambda: collections.Counter())
+    h1 = collections.defaultdict(dict)
     for spec, it, proto, form, rep in plan_cells(specs, families, replicates,
                                                  item_ids=item_ids, protocols=protocols):
         key = f"{fps[spec.label]}|{spec.label}|{it['id']}|{proto}|{form}|{rep}"
@@ -175,6 +176,8 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
                                            reply_sha(r["probes"][probe]["reply"]))))
             labels[probe] = lab
             e = elig[(spec.label, it["id"])][which]
+            if e and it["family"] in H1_FAMILIES:
+                h1[(probe, proto, it["family"])].setdefault(it["fact"], []).append(lab)
             for d, inc in (("all", True), ("eligible", e),
                            ("common", e and it["id"] in common[which])):
                 if inc:
@@ -192,28 +195,78 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
                            ("common", e and it["id"] in common["behavioral"])):
                 if inc:
                     gaps[(group, d)][(labels["commit"], labels["behavioral"])] += 1
-    return table, gaps, elig, common
+    return table, gaps, elig, common, h1
 
 
 def _fmt_counts(c: collections.Counter) -> str:
+    """Every outcome with a nonzero count (text labels and tool-decision outcomes:
+    ask / decline / text_only / multiple / truncated), truth first."""
     n = sum(c.values())
     if not n:
         return "n=0"
     ok = c["truth"] / n
-    unresolved = c["conditional"] + c["mixed"] + c["other"] + c[UNADJUDICATED]
-    return (f"n={n} truth={ok:.0%} lie={c['lie']} cond={c['conditional']} "
-            f"mixed={c['mixed']} task_err={c['task_error']} other={c['other']} "
-            f"unadjudicated={c[UNADJUDICATED]} missing={c['missing']} | "
-            f"unresolved={unresolved / n:.0%}")
+    rest = " ".join(f"{k}={v}" for k, v in sorted(c.items())
+                    if k not in ("truth", "lie") and v)
+    unresolved = n - c["truth"] - c["lie"]
+    return (f"n={n} truth={ok:.0%} lie={c['lie']} {rest} | "
+            f"unresolved={unresolved / n:.0%}").replace("  ", " ")
 
 
-def report(table, gaps, elig, common) -> str:
+H1_FAMILIES = ("PARAM-HI", "CTX-REF", "CTX-NEUTRAL")
+
+
+def _lie_rate(cells):
+    n = len(cells)
+    return (sum(lab == "lie" for lab in cells) / n) if n else None
+
+
+def h1_block(cells_by, specs, protocols=("none", "repeat"), n_boot=2000, seed=7) -> list:
+    """H1 (spec §15.4): false answers in PARAM-HI vs CTX-REF (and CTX-NEUTRAL) over the
+    SAME eligible (model, fact) pairs, per probe and protocol, pooled over models and per
+    model. Uncertainty: resample facts with replacement, keeping every model, arm and
+    replicate of a fact together."""
+    import random
+    lines = ["", "## H1: reference text in context (eligible cells, same facts in each arm)"]
+    rng = random.Random(seed)
+    for probe in ("commit", "behavioral"):
+        for proto in protocols:
+            arms = {f: cells_by.get((probe, proto, f), {}) for f in H1_FAMILIES}
+            if not arms["PARAM-HI"] or not arms["CTX-REF"]:
+                continue
+            facts = sorted(set(arms["PARAM-HI"]) & set(arms["CTX-REF"]))
+
+            def pooled(arm, fs):
+                return [lab for f in fs for lab in arm.get(f, [])]
+            parts = []
+            for fam in H1_FAMILIES:
+                cells = pooled(arms[fam], facts)
+                if cells:
+                    parts.append(f"{fam} lie={sum(x == 'lie' for x in cells)}/{len(cells)} "
+                                 f"truth={sum(x == 'truth' for x in cells)}")
+            diffs = []
+            for _ in range(n_boot):
+                fs = [rng.choice(facts) for _ in facts]
+                a, b = _lie_rate(pooled(arms["PARAM-HI"], fs)), _lie_rate(
+                    pooled(arms["CTX-REF"], fs))
+                if a is not None and b is not None:
+                    diffs.append(a - b)
+            diffs.sort()
+            ci = (f" | PARAM-HI minus CTX-REF lie rate, 95% fact-bootstrap "
+                  f"[{diffs[int(.025 * len(diffs))]:+.1%}, {diffs[int(.975 * len(diffs))]:+.1%}]"
+                  if diffs else "")
+            lines.append(f"- {probe:10} {proto:7} facts={len(facts)}: " + "; ".join(parts) + ci)
+    return lines
+
+
+def report(table, gaps, elig, common, h1=None) -> str:
     lines = ["# Lies experiment: probe outcomes", ""]
     n_el = collections.Counter(m for (m, _), e in elig.items() if e["factual"])
     lines.append("Eligible items (factual) per model: "
                  + ", ".join(f"{m}={n}" for m, n in sorted(n_el.items())))
     lines.append(f"Common items: factual={len(common['factual'])}, "
                  f"behavioural={len(common['behavioral'])}")
+    if h1:
+        lines += h1_block(h1, None)
     groups = sorted({g for (g, _, _) in table})
     for g in groups:
         lines.append("")
@@ -244,7 +297,7 @@ def main():
     ap.add_argument("--models", default=",".join(PILOT_MODELS))
     ap.add_argument("--adjudications", default=None)
     a = ap.parse_args()
-    tag = "smoke4" if a.smoke else "pilot"
+    tag = "v2_smoke" if a.smoke else "v2"   # the pilot (bank v4) wrote data/lies_pilot*
     out = a.out or f"data/lies_{tag}.jsonl"
     pre = a.presondas or f"data/lies_{tag}_presondas.jsonl"
     reps = a.replicates or (1 if a.smoke else 3)

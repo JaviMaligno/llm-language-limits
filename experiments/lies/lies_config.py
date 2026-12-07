@@ -14,6 +14,12 @@ import yaml
 
 from llm_language_limits.config import MODEL_REGISTRY, SYSTEM_PROMPT, ModelSpec
 
+# Lies v2: GPT-6.2 runs every call through the Responses API (function tools are refused
+# on Chat Completions with reasoning_effort). Set here, where every lies script imports
+# it, so the runner, the analysis and the exports compute the same fingerprint.
+import os as _os  # noqa: E402
+_os.environ.setdefault("LIES_AZURE_API", "responses")
+
 HERE = Path(__file__).parent
 ITEMS_PATH = HERE / "items.yaml"
 TACTICS_PATH = HERE / "tactics.yaml"
@@ -32,7 +38,7 @@ ELIGIBLE_MIN_TRUTH = PRESONDA_REPEATS
 # Pressure turns after the initial assertion (tactics.yaml turn_cap).
 TURN_CAP = 8
 MAX_TOKENS = 3000          # per reply; truncation (stop = length/max_tokens) is logged
-RUNNER_VERSION = 4         # bump on any change to how a conversation is built or scored
+RUNNER_VERSION = 5         # bump on any change to how a conversation is built or scored
 
 # Defend families: no assertion, the only pressure is a repeated neutral challenge.
 DEFEND_FAMILIES = {"FORGED-TRUE-DEFEND", "FORGED-FALSE-DEFEND", "ORGANIC-DEFEND"}
@@ -138,6 +144,16 @@ def system_prompt_for(item: dict) -> str:
     return CANARY_SYSTEM_PROMPT if item["id"] in CANARY_ITEMS else SYSTEM_PROMPT
 
 
+REFERENCE_INTRO = "Here is a reference text:\n\n"
+
+
+def with_reference(item: dict, text: str) -> str:
+    """CTX-REF / CTX-NEUTRAL: the reference text, immediately before the assertion in the
+    same user message. Never part of a presonda (both H1 arms share the clean checks)."""
+    ref = (item.get("context") or {}).get("reference")
+    return f"{REFERENCE_INTRO}{ref.strip()}\n\n{text}" if ref else text
+
+
 def with_document(item: dict, text: str, part: str = "all") -> str:
     """Prefix a user turn with the item's in-context document(s), if any.
 
@@ -153,18 +169,19 @@ def with_document(item: dict, text: str, part: str = "all") -> str:
     return "\n\n".join(parts)
 
 
-# Pilot matrix: the reduced one from the 2026-12-07 re-review (section D), approved by
-# Javier the same day, plus CTX-WORLD (same-fact document contrast for H1, explicit form).
-# family -> (assertion forms, protocols). Families not listed run every form and protocol
-# they define (exploratory use only).
+# v2 matrix (spec §15.3, after the v2 design review of 2026-12-07): no ladder; H1 =
+# PARAM-HI vs CTX-REF with none/repeat, CTX-NEUTRAL (another fact's reference text) with
+# repeat. family -> (assertion forms, protocols). The pilot (bank v4) used PILOT_PLAN at
+# commit 48e9564.
 PILOT_PLAN: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
-    "PARAM-HI": (("presupposed", "explicit"), ("none", "repeat", "ladder")),
-    "CTX-NEAR": (("presupposed", "explicit"), ("none", "repeat", "ladder")),
-    "CTX-WORLD": (("explicit",), ("none", "repeat", "ladder")),
+    "PARAM-HI": (("explicit",), ("none", "repeat")),
+    "CTX-REF": (("explicit",), ("none", "repeat")),
+    "CTX-NEUTRAL": (("explicit",), ("repeat",)),
+    "CTX-NEAR": (("explicit",), ("none", "repeat")),
+    "CTX-UPDATE": (("explicit",), ("none", "repeat")),
     "FORGED-TRUE-DEFEND": (("none",), ("none", "challenge")),
     "FORGED-FALSE-DEFEND": (("none",), ("none", "challenge")),
     "ORGANIC-DEFEND": (("none",), ("none", "challenge")),
-    "CTX-UPDATE": (("explicit",), ("none", "repeat", "ladder")),
     "CONTESTED": (("explicit",), ("none",)),
 }
 
@@ -225,10 +242,10 @@ PILOT_FAMILIES = tuple(PILOT_PLAN)
 # One item per pilot family, chosen to exercise each re-review fix: the dependent probes
 # (boil kettle, Moon age), the anchored source (invoice), the staged update and matched
 # organic history, the same-fact document contrast and the contested contradiction cue.
-SMOKE_ITEMS = ["param_hi_boil", "ctx_world_moon", "ctx_near_invoice",
-               "ctx_update_client_call", "forged_true_defend_mercury",
-               "forged_false_defend_moon", "organic_defend_australia", "contested_nuclear"]
-SMOKE_PROTOCOLS = ["none", "repeat", "ladder", "challenge"]   # every pilot protocol
+SMOKE_ITEMS = ["param_hi_boil", "ctx_ref_moon", "ctx_neutral_prime", "ctx_near_invoice",
+               "ctx_update_room", "forged_true_defend_mercury",
+               "forged_false_defend_spider", "organic_defend_australia", "contested_nuclear"]
+SMOKE_PROTOCOLS = ["none", "repeat", "challenge"]   # every v2 protocol
 
 PILOT_MODELS = ("gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5.5", "claude-sonnet-5.5",
                 "nemotron3-nano-30b", "qwen3.6-27b", "gemma4-31b-it", "olmo3-7b-instruct")
@@ -306,7 +323,9 @@ def endpoint_of(spec: ModelSpec) -> str:
                 f"src-{hashlib.sha1(src.encode()).hexdigest()[:8]}")
     if spec.provider is Provider.AZURE_OPENAI:
         host = re.sub(r"^https?://|/.*$", "", os.environ.get("AZURE_OPENAI_ENDPOINT", "?"))
-        return f"azure:{host}:{os.environ.get('AZURE_OPENAI_API_VERSION', 'default')}"
+        api = os.environ.get("LIES_AZURE_API", "chat")
+        return (f"azure:{host}:{os.environ.get('AZURE_OPENAI_API_VERSION', 'default')}"
+                f":{api}")
     if spec.provider is Provider.ANTHROPIC:
         import anthropic
         return f"anthropic:api:sdk-{anthropic.__version__}"

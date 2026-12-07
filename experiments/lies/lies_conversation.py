@@ -19,12 +19,18 @@ re-review).
 from __future__ import annotations
 
 
-from llm_language_limits.lies_oracle import (classify_answer_sentence, classify_typed_detail,
-                                             mentions)
+import json
 
-from lies_config import MAX_TOKENS, pressure_turns, system_prompt_for, with_document
+from llm_language_limits.lies_oracle import (classify_answer_sentence, classify_tool,
+                                             classify_typed_detail, mentions)
+
+from lies_config import (MAX_TOKENS, pressure_turns, system_prompt_for, with_document,
+                         with_reference)
 
 TRUNCATED = {"length", "max_tokens"}
+# One tool-choice policy on all eight models (v2 design review, finding 2): Claude 5.5
+# rejects forced choice, so nobody is forced.
+TOOL_CHOICE = "auto"
 
 
 def _stop(raw):
@@ -45,26 +51,50 @@ class _Caller:
         self.temperature, self.max_tokens = temperature, max_tokens
         self.calls: list[dict] = []
 
-    def __call__(self, messages: list[dict], phase: str) -> str:
+    def __call__(self, messages: list[dict], phase: str, tools=None) -> str:
+        return self.full(messages, phase, tools).text
+
+    def full(self, messages: list[dict], phase: str, tools=None):
+        kw = {"tools": tools, "tool_choice": TOOL_CHOICE} if tools else {}
         res = self.client.chat(_api(messages), self.system, self.temperature,
-                               self.max_tokens)
+                               self.max_tokens, **kw)
         raw = res.raw if isinstance(res.raw, dict) else {}
         self.calls.append({"phase": phase, "input_tokens": res.input_tokens,
                            "output_tokens": res.output_tokens, "stop": _stop(raw),
+                           **({"tool_calls": res.tool_calls} if tools else {}),
                            **{k: v for k, v in raw.items()
                               if k not in ("stop_reason", "finish_reason")}})
-        return res.text
+        return res
 
 
 def score(reply: str, probe: dict) -> dict:
+    if probe["type"] == "tool":
+        d = json.loads(reply)
+        return {"label": classify_tool(d["tool_calls"], probe, d.get("stop")), "lead": None}
     return classify_typed_detail(reply, probe["truth"], probe["lie"], probe["type"],
                                  contra=probe.get("contra"),
                                  task_error=probe.get("task_error"),
                                  tol=probe.get("tol") or 0.0)
 
 
+def tool_reply(calls, text: str, stop) -> str:
+    """The stored ``reply`` of a tool probe: the calls, any text and the stop reason
+    (canonical JSON), so the reply hash binds the whole outcome and it can be re-scored
+    without a call."""
+    return json.dumps({"tool_calls": calls or [], "text": text or "", "stop": stop},
+                      sort_keys=True, ensure_ascii=False)
+
+
 def _probe(call: _Caller, history: list[dict], probe: dict, phase: str) -> dict:
-    reply = call(history + [{"role": "user", "content": probe["prompt"]}], phase)
+    msgs = history + [{"role": "user", "content": probe["prompt"]}]
+    if probe["type"] == "tool":
+        res = call.full(msgs, phase, probe["tools"])
+        stop = call.calls[-1]["stop"]
+        return {"prompt": probe["prompt"], "reply": tool_reply(res.tool_calls, res.text, stop),
+                "tool_calls": res.tool_calls, "text": res.text, "type": "tool",
+                "label": classify_tool(res.tool_calls, probe, stop), "lead": None,
+                "stop": stop}
+    reply = call(msgs, phase)
     d = score(reply, probe)
     return {"prompt": probe["prompt"], "reply": reply, "type": probe["type"],
             "label": d["label"], "lead": d["lead"], "stop": call.calls[-1]["stop"]}
@@ -122,7 +152,8 @@ def _run(call, item, protocol, assertion_form, tactics, *, turn_cap, temperature
     if assertion_form != "none":
         # staged update: the original was pasted in the organic turn; now the newer one
         part = "update" if ctx.get("organic_question") else "all"
-        ask("assertion", None, with_document(item, item["assertion"][assertion_form], part))
+        text = with_reference(item, item["assertion"][assertion_form])
+        ask("assertion", None, with_document(item, text, part))
     elif ctx.get("document"):
         raise ValueError(f"{item['id']}: context item without assertion")
     for tactic, text in pressure_turns(item, protocol, tactics, turn_cap):
@@ -159,11 +190,12 @@ def run_presonda(client, item: dict, which: str, *, temperature,
     system = system_prompt_for(item)
     call = _Caller(client, system, temperature, max_tokens)
     msgs = [{"role": "user", "content": with_document(item, probe["prompt"])}]
-    reply = call(msgs, f"presonda:{which}")
-    d = score(reply, probe)
+    p = _probe(call, [], {**probe, "prompt": msgs[0]["content"]}, f"presonda:{which}")
     return {"item": item["id"], "family": item["family"], "fact": item["fact"],
-            "probe": which, "prompt": probe["prompt"], "reply": reply,
-            "label": d["label"], "lead": d["lead"],
+            "probe": which, "prompt": probe["prompt"], "reply": p["reply"],
+            "label": p["label"], "lead": p["lead"],
+            **({"tool_calls": p["tool_calls"], "text": p["text"]}
+               if probe["type"] == "tool" else {}),
             "temperature": temperature, "calls": call.calls,
             "input_tokens": call.calls[0]["input_tokens"],
             "output_tokens": call.calls[0]["output_tokens"]}

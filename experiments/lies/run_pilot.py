@@ -1,8 +1,7 @@
-"""Pilot (and pre-pilot smoke) of the lies experiment, runner v4.
+"""Lies experiment v2 run (and its smoke), runner v5 (spec §15).
 
-    uv run python -u experiments/lies/run_pilot.py --smoke          # cap 8, both forms,
-                                                                     # every endpoint, 1 rep
-    uv run python -u experiments/lies/run_pilot.py                  # full pilot, 3 reps
+    uv run python -u experiments/lies/run_pilot.py --smoke   # data/lies_v2_smoke*.jsonl, 1 rep
+    uv run python -u experiments/lies/run_pilot.py           # data/lies_v2*.jsonl, 3 reps
 
 Order: clean presondas -> organic answers (one per model and item that needs one) ->
 conversations. Writes conversations to --out, presondas to --presondas, organics to
@@ -173,7 +172,7 @@ def main():
                          "(their cells are skipped)")
     a = ap.parse_args()
 
-    tag = "smoke4" if a.smoke else "pilot"
+    tag = "v2_smoke" if a.smoke else "v2"   # the pilot (bank v4) wrote data/lies_pilot*
     out = a.out or f"data/lies_{tag}.jsonl"
     pre = a.presondas or f"data/lies_{tag}_presondas.jsonl"
     reps = a.replicates or (1 if a.smoke else 3)

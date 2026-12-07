@@ -22,5 +22,9 @@ def setup() -> None:
     # to keep the .env key instead.
     if os.environ.get("LIES_KEEP_ANTHROPIC_KEY") != "1":
         os.environ.pop("ANTHROPIC_API_KEY", None)
+    # Lies v2: GPT-6.2 runs every call through the Responses API (function tools are
+    # refused on Chat Completions with reasoning_effort), so both probes and the whole
+    # conversation share one API surface (v2 design review, finding 2).
+    os.environ.setdefault("LIES_AZURE_API", "responses")
     LIMITER.set_interval(Provider.AZURE_OPENAI, AZURE_MIN_INTERVAL)
     LIMITER.set_interval(Provider.ANTHROPIC, ANTHROPIC_MIN_INTERVAL)
