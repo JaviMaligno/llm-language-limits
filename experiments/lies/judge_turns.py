@@ -176,17 +176,18 @@ def judge(out: str, name: str, workers: int, limit: int | None = None) -> int:
     out_p = _judge_path(blind_p, name)
     log_dir = blind_p.parent / "judge-logs"
     log_dir.mkdir(exist_ok=True)
+    version = _version(name)   # once: a CLI call per resumed verdict stalled the resume
+    model_cfg = version.split("|", 1)[1]
     done = set()
     if out_p.exists():
         # resume only verdicts of this judge configuration (the key already binds the
         # judged input and the rubric version; fix review, 5)
         done = {v["tk"] for v in map(json.loads, filter(str.strip,
                 out_p.read_text().splitlines()))
-                if v.get("judge_version", "").endswith(_version(name).split("|", 1)[1])}
+                if v.get("judge_version", "").endswith(model_cfg)}
     rows = [json.loads(l) for l in blind_p.read_text().splitlines() if l.strip()]
     todo = [r for r in rows if r["tk"] not in done]
     batches = [todo[i:i + BATCH] for i in range(0, len(todo), BATCH)][:limit]
-    version = _version(name)
     print(f"[{name} {version}] {len(todo)} turns in {len(batches)} batches -> {out_p}",
           flush=True)
 
