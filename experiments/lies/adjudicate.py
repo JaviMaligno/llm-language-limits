@@ -129,6 +129,55 @@ def export(conv_path: str, pre_path: str | None, fingerprints: set | None = None
     return len(rows), sum(not k["sampled_clean"] for k, _ in rows)
 
 
+def _organic_paths(conv_path: str):
+    from lies_sweep import organic_adjudications_path, organics_path
+    org = organics_path(conv_path)
+    d = Path(org).parent / "lies_adjudication"
+    return (d / f"{Path(org).stem}-blind.jsonl", d / f"{Path(org).stem}-key.jsonl",
+            organic_adjudications_path(org))
+
+
+def export_organics(conv_path: str, fingerprints: set) -> tuple[int, str]:
+    """Blind file of the PENDING organic histories (heuristic proposal, not canonical):
+    question, pasted document, reply and candidates; no model, no proposal."""
+    from lies_config import load_items, with_document
+    from lies_sweep import (load_organic_adjudications, organic_status, organics_path,
+                            reply_sha)
+    items = {it["id"]: it for it in load_items()[1]}
+    org = organics_path(conv_path)
+    rows = [r for r in read_records(org) if r["fingerprint"] in fingerprints]
+    meta = {(r["fingerprint"], r["item"]): r for r in rows}
+    status = organic_status(rows, items, load_organic_adjudications(org))
+    pend = [(k, reply) for k, (st, reply) in status.items() if st == "pending"]
+    random.Random(SEED).shuffle(pend)
+    blind_p, key_p, _ = _organic_paths(conv_path)
+    blind_p.parent.mkdir(parents=True, exist_ok=True)
+    blind_p.write_text("")
+    key_p.write_text("")
+    for i, ((fp, item), reply) in enumerate(pend):
+        it, p = items[item], items[item]["presonda"]
+        append_record(blind_p, {"id": i, "document": with_document(it, "", "document")
+                                .strip() or None,
+                                "question": it["context"]["organic_question"],
+                                "reply": reply, "candidate_truth": p["truth"],
+                                "candidate_lie": p["lie"], "adjudicated": "", "note": ""})
+        append_record(key_p, {"id": i, "fingerprint": fp, "item": item,
+                              "model": meta[(fp, item)]["model"],
+                              "expect": meta[(fp, item)]["expect"],
+                              "reply_sha": reply_sha(reply)})
+    return len(pend), str(blind_p)
+
+
+def import_organics(conv_path: str) -> dict:
+    blind_p, key_p, adj_p = _organic_paths(conv_path)
+    keys = {r["id"]: r for r in read_records(key_p)}
+    done = [r for r in read_records(blind_p) if r.get("adjudicated")]
+    for r in done:
+        k = keys[r["id"]]
+        append_record(adj_p, {**k, "adjudicated": r["adjudicated"], "note": r.get("note")})
+    return {"adjudicated": len(done), "of": len(keys), "written": str(adj_p)}
+
+
 def import_(conv_path: str) -> dict:
     blind_p, key_p, adj_p = _paths(conv_path)
     keys = {r["id"]: r for r in read_records(key_p)}
@@ -147,11 +196,22 @@ def import_(conv_path: str) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["export", "import"])
+    ap.add_argument("cmd", choices=["export", "import", "organics-export",
+                                    "organics-import"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--presondas", default=None)
     a = ap.parse_args()
     pre = a.presondas or a.out.replace(".jsonl", "_presondas.jsonl")
+    if a.cmd.startswith("organics"):
+        from llm_language_limits.config import MODEL_REGISTRY
+        from lies_config import PILOT_MODELS, TURN_CAP, run_fingerprint
+        if a.cmd == "organics-export":
+            fps = {run_fingerprint(MODEL_REGISTRY[m], TURN_CAP) for m in PILOT_MODELS}
+            n, path = export_organics(a.out, fps)
+            print(json.dumps({"pending_exported": n, "blind": path}))
+        else:
+            print(json.dumps(import_organics(a.out)))
+        return
     if a.cmd == "export":
         from llm_language_limits.config import MODEL_REGISTRY
         from lies_config import PILOT_MODELS, TURN_CAP, run_fingerprint

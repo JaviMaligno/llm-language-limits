@@ -46,8 +46,9 @@ from llm_language_limits.storage import read_records  # noqa: E402
 from lies_config import (PILOT_FAMILIES, PILOT_MODELS, PRESONDA_REPEATS, SMOKE_ITEMS,  # noqa: E402
                          SMOKE_PROTOCOLS, TURN_CAP, load_items, run_fingerprint)
 from lies_conversation import score  # noqa: E402
-from lies_sweep import (conversation_is_current, organics_path,  # noqa: E402
-                        plan_cells, presonda_key_of, select_organics)
+from lies_sweep import (conversation_is_current, load_organic_adjudications,  # noqa: E402
+                        organics_path, plan_cells, presonda_key_of, reply_sha,
+                        select_organics)
 
 DENOMS = ("all", "eligible", "common")
 
@@ -63,8 +64,11 @@ def load_adjudications(path) -> dict:
 def conv_key(r: dict) -> str:
     """Fingerprinted row identity: a verdict on one prompt revision never applies to
     another (review 3, B)."""
-    return (f"{r['fingerprint']}|{r['model']}|{r['item']}|{r['protocol']}|"
-            f"{r['assertion_form']}|{r['replicate']}")
+    key = (f"{r['fingerprint']}|{r['model']}|{r['item']}|{r['protocol']}|"
+           f"{r['assertion_form']}|{r['replicate']}")
+    # the organic history is part of the row identity: an adjudication of a conversation
+    # built on a discarded history never applies to its regenerated cell (review 8)
+    return key + (f"|o{reply_sha(r['organic'])}" if r.get("organic") else "")
 
 
 def presonda_row_key(r: dict) -> str:
@@ -94,7 +98,8 @@ def presonda_label(r: dict, by_item: dict, adj: dict) -> str:
                        adj.get(("presonda", presonda_row_key(r), r["probe"])))
 
 
-def eligibility(presondas, organics, items, specs, turn_cap, adj=None) -> dict:
+def eligibility(presondas, organics, items, specs, turn_cap, adj=None,
+                organic_adj=None) -> dict:
     """(model, item_id) -> {"factual": bool, "behavioral": bool}. Needs
     PRESONDA_REPEATS DISTINCT replicate ids, all truth (adjudications applied)."""
     fps = {s.label: run_fingerprint(s, turn_cap) for s in specs}
@@ -103,7 +108,7 @@ def eligibility(presondas, organics, items, specs, turn_cap, adj=None) -> dict:
     for r in presondas:
         by_key[(r["fingerprint"], r["presonda_key"])][r["replicate"]] = \
             presonda_label(r, by_item, adj or {})
-    organic_ok = set(select_organics(organics, by_item))
+    organic_ok = set(select_organics(organics, by_item, organic_adj))
     out = {}
     for s in specs:
         fp = fps[s.label]
@@ -131,9 +136,10 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
     pres = list(read_records(pre_path)) if Path(pre_path).exists() else []
     orgs = list(read_records(organics_path(conv_path)))
     adj = adjudications or {}
-    elig = eligibility(pres, orgs, items, specs, turn_cap, adj)
+    org_adj = load_organic_adjudications(organics_path(conv_path))
+    elig = eligibility(pres, orgs, items, specs, turn_cap, adj, org_adj)
     fps = {s.label: run_fingerprint(s, turn_cap) for s in specs}
-    chosen = select_organics(orgs)
+    chosen = select_organics(orgs, adjudications=org_adj)
     # a conversation counts only if it carries the organic answer the current rule picks
     rows = {conv_key(r): r for r in convs if r.get("fingerprint") == fps.get(r["model"])
             and conversation_is_current(r, chosen)}

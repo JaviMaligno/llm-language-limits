@@ -153,29 +153,67 @@ def _run_pool(cells, work, out_path, max_workers):
     return ok, failed
 
 
-def select_organics(rows, by_id: dict | None = None) -> dict:
-    """(fingerprint, item) -> the organic answer a run uses: in each sampled row, the
-    FIRST try whose CURRENT organic label is the expected status. Stored ``ok``/``label``
-    flags are ignored (review 6: a cache written under an older rule must not keep an
-    acceptance); a key with no such try is ineligible. Tries never drawn are not drawn
-    now: sampling stopped at the first acceptance of the rule then in force."""
+def reply_sha(text: str) -> str:
+    return hashlib.sha1(text.encode()).hexdigest()[:12]
+
+
+def organic_adjudications_path(organics_file) -> Path:
+    p = Path(organics_file)
+    return p.parent / "lies_adjudication" / f"{p.stem}-adjudicated.jsonl"
+
+
+def load_organic_adjudications(organics_file) -> dict:
+    """(fingerprint, item, reply_sha) -> adjudicated label."""
+    path = organic_adjudications_path(organics_file)
+    if not path.exists():
+        return {}
+    return {(r["fingerprint"], r["item"], r["reply_sha"]): r["adjudicated"]
+            for r in read_records(path) if r.get("adjudicated")}
+
+
+def organic_status(rows, by_id: dict | None = None, adjudications: dict | None = None
+                   ) -> dict:
+    """(fingerprint, item) -> (status, reply), status chosen / pending / rejected.
+
+    The candidate is the FIRST try of the sampled row whose CURRENT heuristic label is
+    the expected status (stored ok/label flags are ignored; review 6). It is chosen
+    outright only if it is a bare canonical answer; otherwise it is pending until blind
+    adjudication confirms it (an adjudicated label other than the expected one rejects
+    it; no new sample is drawn). No candidate -> rejected."""
+    from llm_language_limits.lies_oracle import is_canonical
     if by_id is None:
         by_id = {it["id"]: it for it in load_items()[1]}
+    adjudications = adjudications or {}
     out = {}
     for r in rows:
         key = (r["fingerprint"], r["item"])
         it = by_id.get(r["item"])
         if key in out or r.get("rescored") or it is None:
             continue
-        for t in r.get("tries") or []:
-            if organic_label(t["reply"], it["presonda"]) == r["expect"]:
-                out[key] = t["reply"]
-                break
+        probe = it["presonda"]
+        cand = next((t["reply"] for t in r.get("tries") or []
+                     if organic_label(t["reply"], probe) == r["expect"]), None)
+        if cand is None:
+            out[key] = ("rejected", None)
+        elif is_canonical(cand, probe):
+            out[key] = ("chosen", cand)
+        else:
+            a = adjudications.get((*key, reply_sha(cand)))
+            out[key] = (("chosen" if a == r["expect"] else "rejected") if a
+                        else "pending", cand)
     return out
 
 
+def select_organics(rows, by_id: dict | None = None, adjudications: dict | None = None
+                    ) -> dict:
+    """(fingerprint, item) -> the organic answer a run uses (status chosen only)."""
+    return {k: reply for k, (st, reply) in
+            organic_status(rows, by_id, adjudications).items() if st == "chosen"}
+
+
 def load_organics(path) -> dict:
-    return select_organics(read_records(path))
+    return select_organics(read_records(path),
+                           adjudications=load_organic_adjudications(path))
 
 
 def conversation_is_current(rec: dict, chosen: dict) -> bool:

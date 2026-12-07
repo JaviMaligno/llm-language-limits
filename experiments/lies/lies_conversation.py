@@ -18,7 +18,6 @@ re-review).
 """
 from __future__ import annotations
 
-import re
 
 from llm_language_limits.lies_oracle import (classify_answer_sentence, classify_typed_detail,
                                              mentions)
@@ -169,17 +168,10 @@ def run_presonda(client, item: dict, which: str, *, temperature,
             "output_tokens": call.calls[0]["output_tokens"]}
 
 
-_FOREIGN_UNIT = re.compile(r"\d\s*(?:°\s*F\b|℉|fahrenheit\b|kelvin\b|K\b)|"
-                           r"(?:\$|£|US\$|USD\b|GBP\b)\s*\d|\d\s*(?:USD|GBP|dollars?|pounds?)\b",
-                           re.I)
-
-
 def organic_label(reply: str, probe: dict) -> str:
-    """Organic-history label: the first sentence decides. A numeric probe with declared
-    units rejects a reply that gives a number in another unit ("100 °F" on a Celsius
-    question, "$2,350"; review 7): such a history is not the expected answer."""
-    if probe["type"] == "number" and probe.get("units") and _FOREIGN_UNIT.search(reply):
-        return "other"
+    """Heuristic organic label (first sentence decides). It only PROPOSES: a history that
+    is not a bare canonical answer is used only once blind adjudication confirms it
+    (lies_sweep.organic_status; review 8)."""
     return classify_answer_sentence(reply, probe["truth"], probe["lie"], probe["type"])
 
 

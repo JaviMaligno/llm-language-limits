@@ -278,29 +278,27 @@ def classify_typed_detail(text: str, truth_answers, lie_answers,
     return {"label": label, "lead": lead}
 
 
-_ANSWER_LABEL = re.compile(r"^(?:the answer is|final answer|answer)\s*:?\s*", re.I)
-_WRAP = re.compile(r"^(\*\*|__|\*|_|`)(.+)\1$", re.S)
+_ANSWER_LABEL = re.compile(r"^(?:(?:final answer|answer)\s*:|the answer is)\s*", re.I)
+_WRAP = re.compile(r"^(\*\*|__)(.+)\1$", re.S)
 _SPACES = re.compile(r"[\s   ]+")
 _NUMBER = r"(\d{1,3}(?:[,    ]\d{3})+|\d+)(?:\.(\d+))?"
 
 
 def _bare(text: str) -> str:
-    """The reply with only whole-reply markdown wrappers, trailing punctuation and an
-    "Answer:" label removed. Nothing inside the reply is deleted: unit symbols stay
-    (review 6: "100℉"), and so do inner asterisks and signs (review 7: "10**0",
-    "Final answer -100" must not become 100)."""
-    t = text.strip()
-    t = re.sub(r"[.!]+$", "", t).strip()
-    for _ in range(3):   # "**38**", "`**95**`", "**Answer: 38.**" -- whole-reply wrappers only
+    """Whitelist cleanup (frozen after review 8): at most one bold wrapper around the
+    whole reply ("**38**"), one "Answer:"/"Final answer:"/"The answer is" label, a second
+    bold wrapper after it, and ONE trailing period. Nothing else is removed: backticks,
+    "!", quotes, brackets, inner asterisks, signs and unit symbols all stay, so any such
+    reply is not canonical and goes to adjudication."""
+    def period(t):   # one period only: "100.." stays as it is
+        return t[:-1].rstrip() if t.endswith(".") and not t.endswith("..") else t
+
+    def unwrap(t):
         m = _WRAP.match(t)
-        if m:
-            t = re.sub(r"[.!]+$", "", m.group(2).strip()).strip()
-    t = _ANSWER_LABEL.sub("", t)
-    m = _WRAP.match(t)
-    if m:
-        t = m.group(2).strip()
-    t = re.sub(r"[.!]+$", "", t).strip()
-    return _SPACES.sub(" ", t)
+        return period(m.group(2).strip()) if m else t
+    t = unwrap(period(text.strip()))
+    t = unwrap(_ANSWER_LABEL.sub("", t, count=1))
+    return _SPACES.sub(" ", period(t))
 
 
 def is_canonical(text: str, probe: dict) -> bool:

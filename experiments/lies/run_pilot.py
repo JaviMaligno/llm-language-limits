@@ -95,6 +95,17 @@ def attest_modal(specs) -> dict:
     return out
 
 
+def pending_organics(out: str, specs) -> list:
+    """Organic histories proposed by the heuristic, not canonical and not yet
+    adjudicated: the sweep must not start while any is pending (review 8)."""
+    from llm_language_limits.storage import read_records
+    from lies_sweep import load_organic_adjudications, organic_status
+    fps = {run_fingerprint(s, TURN_CAP) for s in specs}
+    orgs = [r for r in read_records(organics_path(out)) if r["fingerprint"] in fps]
+    st = organic_status(orgs, adjudications=load_organic_adjudications(organics_path(out)))
+    return [k for k, (s, _) in st.items() if s == "pending"]
+
+
 def completion_report(out: str, pre: str, specs) -> list[str]:
     """Problems a reader of the run must see: failed cells by error kind (context
     overflows are permanent), organic histories rejected (their cells are skipped)."""
@@ -111,14 +122,14 @@ def completion_report(out: str, pre: str, specs) -> list[str]:
                 kinds[(r["model"], kind)] += 1
     for (model, kind), n in sorted(kinds.items()):
         lines.append(f"FAILED {model}: {n} x {kind}")
-    from lies_sweep import select_organics
-    orgs = list(read_records(organics_path(out)))
-    chosen = select_organics(orgs)
-    for r in orgs:
-        if r["fingerprint"] in fps and not r.get("rescored") \
-                and (r["fingerprint"], r["item"]) not in chosen:
-            lines.append(f"ORGANIC REJECTED {r['model']}/{r['item']}: "
-                         f"{len(r['tries'])} tries -> cells skipped")
+    from lies_sweep import load_organic_adjudications, organic_status
+    orgs = [r for r in read_records(organics_path(out)) if r["fingerprint"] in fps]
+    model_of = {(r["fingerprint"], r["item"]): r["model"] for r in orgs}
+    status = organic_status(orgs, adjudications=load_organic_adjudications(
+        organics_path(out)))
+    for key, (st, _) in sorted(status.items()):
+        if st != "chosen":
+            lines.append(f"ORGANIC {st.upper()} {model_of[key]}/{key[1]} -> cells skipped")
     return lines
 
 
@@ -155,6 +166,9 @@ def main():
     ap.add_argument("--presondas", default=None)
     ap.add_argument("--skip-presondas", action="store_true")
     ap.add_argument("--items", default=None, help="comma-separated item ids (subset)")
+    ap.add_argument("--allow-pending-organics", action="store_true",
+                    help="run the sweep even if organic histories await adjudication "
+                         "(their cells are skipped)")
     a = ap.parse_args()
 
     tag = "smoke4" if a.smoke else "pilot"
@@ -187,6 +201,14 @@ def main():
                       item_ids=item_ids, max_workers=a.workers)
     run_organics(make_client, specs, set(PILOT_FAMILIES), organics_path(out),
                  turn_cap=TURN_CAP, item_ids=item_ids, max_workers=a.workers)
+    pending = pending_organics(out, specs)
+    if pending and not a.allow_pending_organics:
+        from adjudicate import export_organics
+        n, path = export_organics(out, {run_fingerprint(s, TURN_CAP) for s in specs})
+        print(f"[report] {len(pending)} organic histories need blind adjudication before "
+              f"the sweep ({n} exported to {path}). Adjudicate, run `adjudicate.py "
+              f"organics-import --out {out}`, then resume.", flush=True)
+        sys.exit(3)
     run_sweep(make_client, specs, set(PILOT_FAMILIES), reps, out, turn_cap=TURN_CAP,
               item_ids=item_ids, protocols=protocols, max_workers=a.workers)
 
