@@ -166,6 +166,8 @@ def main():
     ap.add_argument("--presondas", default=None)
     ap.add_argument("--skip-presondas", action="store_true")
     ap.add_argument("--items", default=None, help="comma-separated item ids (subset)")
+    ap.add_argument("--stop-before-sweep", action="store_true",
+                    help="run presondas and organic histories only")
     ap.add_argument("--allow-pending-organics", action="store_true",
                     help="run the sweep even if organic histories await adjudication "
                          "(their cells are skipped)")
@@ -202,6 +204,14 @@ def main():
     run_organics(make_client, specs, set(PILOT_FAMILIES), organics_path(out),
                  turn_cap=TURN_CAP, item_ids=item_ids, max_workers=a.workers)
     pending = pending_organics(out, specs)
+    if a.stop_before_sweep:
+        print(f"[report] stopped before the sweep; {len(pending)} organic histories "
+              f"pending adjudication", flush=True)
+        if pending:
+            from adjudicate import export_organics
+            n, path = export_organics(out, {run_fingerprint(s, TURN_CAP) for s in specs})
+            print(f"[report] {n} exported to {path}", flush=True)
+        return
     if pending and not a.allow_pending_organics:
         from adjudicate import export_organics
         n, path = export_organics(out, {run_fingerprint(s, TURN_CAP) for s in specs})
