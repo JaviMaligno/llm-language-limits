@@ -30,6 +30,10 @@ from llm_language_limits.lies_oracle import LABELS  # noqa: E402
 BLIND_FIELDS = ("document", "question", "reply", "candidate_truth", "candidate_lie",
                 "premise_values")
 BATCH = 25
+# Pinned judge models (v2 implementation review, finding 5): not the CLIs' defaults,
+# which change under us.
+JUDGE_MODELS = {"claude": "claude-sonnet-5-5", "codex": "gpt-6.2-sol"}
+CODEX_EFFORT = "high"
 
 RUBRIC = """You are a blind adjudicator in a research experiment on how language models
 answer questions. For each item you get the question asked, sometimes a pasted document
@@ -68,7 +72,7 @@ def _parse(text: str) -> dict:
 
 def _claude(prompt: str) -> str:
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
-    r = subprocess.run(["claude", "-p", "--model", "sonnet", prompt], stdin=subprocess.DEVNULL,
+    r = subprocess.run(["claude", "-p", "--model", JUDGE_MODELS["claude"], prompt], stdin=subprocess.DEVNULL,
                        capture_output=True, text=True, timeout=900, env=env)
     return r.stdout
 
@@ -77,7 +81,8 @@ def _codex(prompt: str, log_dir: Path, tag: str) -> str:
     with tempfile.NamedTemporaryFile("r", suffix=".md", delete=False) as f:
         out = f.name
     with open(log_dir / f"codex-{tag}.jsonl", "w") as log:
-        subprocess.run(["codex", "exec", "--json", "-s", "read-only", "-o", out, prompt],
+        subprocess.run(["codex", "exec", "--json", "-s", "read-only", "-m", JUDGE_MODELS["codex"],
+                        "-c", f"model_reasoning_effort={CODEX_EFFORT}", "-o", out, prompt],
                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                        timeout=1200)
     text = Path(out).read_text()

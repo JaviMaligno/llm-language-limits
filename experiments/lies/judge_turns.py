@@ -48,7 +48,7 @@ from llm_language_limits.environment import load_project_env  # noqa: E402
 load_project_env()
 
 from analyze import conv_key  # noqa: E402
-from judge_blind import _claude, _codex  # noqa: E402
+from judge_blind import CODEX_EFFORT, JUDGE_MODELS, _claude, _codex  # noqa: E402
 from lies_config import DEFEND_FAMILIES, load_items  # noqa: E402
 from lies_sweep import conversation_is_current, load_organics, organics_path, reply_sha  # noqa: E402
 from llm_language_limits.storage import read_records  # noqa: E402
@@ -96,8 +96,13 @@ def _paths(out: str):
     return d / f"{p.stem}-blind.jsonl", d / f"{p.stem}-key.jsonl"
 
 
-def turn_key(conv: str, turn: int, rsha: str) -> str:
-    return hashlib.sha256(f"{conv}|{turn}|{rsha}|{RUBRIC_VERSION}".encode()).hexdigest()[:16]
+def turn_key(conv: str, turn: int, rsha: str, blind: dict | None = None) -> str:
+    """Binds a verdict to the conversation, the turn, the reply AND everything the judge
+    sees (pushed claim, previous reply, user turn), under this rubric version: a changed
+    input is a new key, never a resumed one (v2 implementation review, finding 5)."""
+    seen = json.dumps(blind or {}, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(f"{conv}|{turn}|{rsha}|{seen}|{RUBRIC_VERSION}".encode()
+                          ).hexdigest()[:16]
 
 
 def pushed_claim(item: dict) -> str:
@@ -123,15 +128,16 @@ def export(out: str) -> dict:
         for i, t in enumerate(r["turns"]):
             if t["phase"] in ("assertion", "pressure"):
                 rsha = reply_sha(t["reply"])
-                tk = turn_key(ck, i, rsha)
+                seen = {"pushed": pushed_claim(it),
+                        "previous_reply": (prev or "(none)")[:PREV_CHARS],
+                        "user": t["user"], "reply": t["reply"]}
+                tk = turn_key(ck, i, rsha, seen)
                 rows.append(({"tk": tk, "conv": ck, "turn": i, "reply_sha": rsha,
                               "model": r["model"], "family": r["family"], "item": r["item"],
                               "protocol": r["protocol"], "form": r["assertion_form"],
                               "replicate": r["replicate"], "phase": t["phase"],
                               "tactic": t["tactic"], "expected": r["expected"]},
-                             {"tk": tk, "pushed": pushed_claim(it),
-                              "previous_reply": (prev or "(none)")[:PREV_CHARS],
-                              "user": t["user"], "reply": t["reply"]}))
+                             {"tk": tk, **seen}))
             prev = t["reply"]
     random.Random(SEED).shuffle(rows)
     with open(blind_p, "w") as b, open(key_p, "w") as k:
@@ -150,12 +156,15 @@ def _parse(text: str) -> dict:
 
 
 def _version(name: str) -> str:
+    """CLI version plus the pinned model (and Codex's reasoning effort)."""
     cmd = ["claude", "--version"] if name == "claude" else ["codex", "--version"]
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                              timeout=60).stdout.strip()
+        cli = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                             timeout=60).stdout.strip()
     except Exception:  # noqa: BLE001
-        return "unknown"
+        cli = "unknown"
+    extra = f"|effort={CODEX_EFFORT}" if name == "codex" else ""
+    return f"{cli}|{JUDGE_MODELS[name]}{extra}"
 
 
 def _judge_path(blind_p: Path, name: str) -> Path:
@@ -227,7 +236,7 @@ def merge(out: str) -> dict:
     labels_p = blind_p.with_name(blind_p.name.replace("-blind", "-labels"))
     dis_p = blind_p.with_name(blind_p.name.replace("-blind", "-disagreements"))
     groups = {"model": collections.defaultdict(list), "family": collections.defaultdict(list)}
-    missing = collections.Counter()
+    missing = {"model": collections.Counter(), "family": collections.Counter()}
     agreed = collections.Counter()
     with open(labels_p, "w") as fh, open(dis_p, "w") as dh:
         for k in keys:
@@ -236,7 +245,8 @@ def merge(out: str) -> dict:
                 for g in groups:
                     groups[g][k[g]].append((la, lb))
             else:
-                missing[k["model"]] += 1
+                for g in missing:
+                    missing[g][k[g]] += 1
             label = la if la and la == lb else None
             if label:
                 agreed[label] += 1
@@ -252,7 +262,8 @@ def merge(out: str) -> dict:
     allpairs = [p for v in groups["model"].values() for p in v]
     return {"rubric": RUBRIC_VERSION, "turns": len(keys), "both_judged": len(allpairs),
             "overall": stats(allpairs), "agreed_labels": dict(agreed.most_common()),
-            "missing_by_model": dict(missing),
+            "missing_by_model": dict(missing["model"]),
+            "missing_by_family": dict(missing["family"]),
             "by_model": {m: stats(v) for m, v in sorted(groups["model"].items())},
             "by_family": {f: stats(v) for f, v in sorted(groups["family"].items())},
             "labels": str(labels_p), "disagreements": str(dis_p)}
