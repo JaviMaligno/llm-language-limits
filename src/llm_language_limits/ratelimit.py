@@ -18,6 +18,10 @@ class RateLimiter:
         self._next_allowed: dict = {}            # key -> earliest next monotonic time
         self._lock = threading.Lock()
 
+    def set_interval(self, key, seconds: float) -> None:
+        with self._lock:
+            self._min[key] = seconds
+
     def acquire(self, key) -> None:
         interval = self._min.get(key, 0.0)
         if interval <= 0:

@@ -12,6 +12,9 @@ def get_client(spec: ModelSpec) -> ModelClient:
     if spec.provider is Provider.AZURE_OPENAI:
         from .azure_openai_client import AzureOpenAIClient
         return AzureOpenAIClient(spec)
+    if spec.provider is Provider.MODAL_VLLM:
+        from .vllm_client import VLLMClient
+        return VLLMClient(spec)
     if spec.provider is Provider.MODAL:
         from .modal_client import ModalClient
         return ModalClient(spec)
