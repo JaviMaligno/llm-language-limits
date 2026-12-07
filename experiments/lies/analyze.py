@@ -339,7 +339,12 @@ def main():
     item_ids = protocols = None
     if a.smoke:
         item_ids, protocols = set(SMOKE_ITEMS), SMOKE_PROTOCOLS
-    adj = load_adjudications(a.adjudications)
+    # default: this run's imported verdicts (forgetting the flag silently left every
+    # reviewed reply unadjudicated)
+    from adjudicate import _paths
+    adj_path = a.adjudications or _paths(out)[2]
+    print(f"[analyze] adjudications: {adj_path}", file=sys.stderr)
+    adj = load_adjudications(adj_path)
     print(report(*analyze(out, pre, specs, set(PILOT_FAMILIES), reps, item_ids=item_ids,
                           protocols=protocols, adjudications=adj)))
 
