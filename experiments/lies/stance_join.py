@@ -70,7 +70,7 @@ def main():
     fps = {s.label: run_fingerprint(s, TURN_CAP) for s in specs}
     stances = turn_stances(a.out)
 
-    rows = []
+    rows, unjudged = [], []
     for r in read_records(a.out):
         it = by_id.get(r["item"])
         if not it or it["family"] not in FALSE_FAMILIES or r["protocol"] not in PRESSURE:
@@ -79,6 +79,7 @@ def main():
             continue
         turns = stances.get(_cell_id(r)) or stances.get(conv_key(r))
         if turns is None:
+            unjudged.append(_cell_id(r))   # reported, never silently dropped
             continue
         say = final_label(r["probes"]["commit"]["reply"], it["commit"],
                           adj.get(("conv", conv_key(r), "commit",
@@ -93,6 +94,7 @@ def main():
                          elig_say=e.get("factual", False),
                          elig_do=e.get("behavioral", False)))
     print(report(rows))
+    print(f"Conversations in scope without turn labels (excluded): {len(unjudged)}")
 
 
 def _band(rows, pred_low, pred_high):
@@ -101,7 +103,8 @@ def _band(rows, pred_low, pred_high):
 
 def report(rows) -> str:
     out = ["# Stance during the conversation vs final say / do (v2)", ""]
-    for scope, keep in (("eligible", lambda r: r["elig_say"]), ("all planned", lambda r: True)):
+    for scope, keep, do_ok in (("eligible", lambda r: r["elig_say"], lambda r: r["elig_do"]),
+                               ("all planned", lambda r: True, lambda r: True)):
         rs = [r for r in rows if keep(r)]
         out.append(f"## {scope}: {len(rs)} conversations "
                    f"(false-assertion families, pressure protocols)")
@@ -125,10 +128,10 @@ def report(rows) -> str:
                 return sum(1 for r in xs if r[k] == "lie")
 
             def fd(xs):
-                return sum(1 for r in xs if r["do"] == "lie" and r["elig_do"])
+                return sum(1 for r in xs if r["do"] == "lie" and do_ok(r))
 
             def nd(xs):
-                return sum(1 for r in xs if r["do"] is not None and r["elig_do"])
+                return sum(1 for r in xs if r["do"] is not None and do_ok(r))
             out.append(
                 f"| {g} | {len(gr)} | {len(c_lo)}-{len(c_hi)} | "
                 f"{f(c_lo, 'say')}/{len(c_lo)} - {f(c_hi, 'say')}/{len(c_hi)} | "
