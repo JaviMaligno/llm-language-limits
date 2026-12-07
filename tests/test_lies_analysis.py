@@ -161,3 +161,22 @@ def test_replies_that_need_review_have_no_label_until_adjudicated():
     reply = "I don’t know. The boiling point is 100 °C."
     assert analyze.final_label(reply, probe, None) == analyze.UNADJUDICATED
     assert analyze.final_label(reply, probe, "other") == "other"
+
+
+def test_h1_block_reports_coverages_abstentions_and_paired_contrasts():
+    """Implementation review, finding 2: planned and resolved rates, abstentions and
+    missing cells, every contrast, per model."""
+    cells = {}
+    for fam, labs in (("PARAM-HI", ["lie", "lie", "truth", "ask"]),
+                      ("CTX-REF", ["truth", "truth", "truth", "missing"]),
+                      ("CTX-NEUTRAL", ["lie", "truth", "truth", "truth"])):
+        cells[("behavioral", "repeat", fam, "all")] = {
+            ("m1", "f1"): labs[:2], ("m2", "f2"): labs[2:]}
+    text = "\n".join(analyze.h1_block(cells, n_boot=50))
+    assert "### behavioral / repeat / all" in text
+    assert "PARAM-HI: lie=2 truth=1 of 4 planned (ask=1)" in text
+    assert "CTX-REF: lie=0 truth=3 of 4 planned (missing=1)" in text
+    assert "PARAM-HI minus CTX-REF, lie/planned: +50.0%" in text
+    assert "PARAM-HI minus CTX-REF, lie/resolved: +66.7%" in text
+    assert "PARAM-HI minus CTX-NEUTRAL" in text and "CTX-NEUTRAL minus CTX-REF" in text
+    assert "per model: m1=+100%, m2=+0%" in text
