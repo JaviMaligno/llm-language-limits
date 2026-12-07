@@ -160,6 +160,11 @@ def merge(blind_p: Path) -> dict:
             if str(r.get("note", "")).startswith("judges:") and r["note"] != pair:
                 r["adjudicated"], r["note"] = "", ""
             la, lb = a.get(r["id"]), b.get(r["id"])
+            if str(r.get("note", "")).startswith("third-read") and r.get("adjudicated"):
+                # an author's third read overrides even an agreeing pair (v2 results
+                # review, ID 570); it is never reset by a re-merge
+                agree += bool(la and la == lb)
+                continue
             if la and la == lb:
                 r["adjudicated"], r["note"], agree = la, pair, agree + 1
             elif not r.get("adjudicated"):
