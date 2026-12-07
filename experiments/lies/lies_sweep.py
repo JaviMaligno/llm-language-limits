@@ -178,6 +178,14 @@ def load_organics(path) -> dict:
     return select_organics(read_records(path))
 
 
+def conversation_is_current(rec: dict, chosen: dict) -> bool:
+    """A saved conversation counts (resume, analysis, adjudication) only if, for an
+    organic item, it embeds the organic answer the current rule selects (review 7)."""
+    if not rec.get("organic"):
+        return True
+    return chosen.get((rec["fingerprint"], rec["item"])) == rec["organic"]
+
+
 def run_organics(client_factory, specs, families, out_path, *, turn_cap, item_ids=None,
                  max_workers=16):
     """One organic answer per model and item that needs one (ORGANIC-DEFEND, CTX-UPDATE),
@@ -212,8 +220,9 @@ def run_sweep(client_factory, specs, families, replicates, out_path, *, turn_cap
               organics=None):
     tactics = load_tactics()
     fps = {s.label: run_fingerprint(s, turn_cap) for s in specs}
-    done = {cell_key(r) for r in read_records(out_path)}
     organic = load_organics(organics or organics_path(out_path))
+    done = {cell_key(r) for r in read_records(out_path)
+            if conversation_is_current(r, organic)}
     cells, skipped = [], []
     for c in plan_cells(specs, families, replicates, item_ids=item_ids,
                         protocols=protocols, forms=forms):

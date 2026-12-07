@@ -70,8 +70,12 @@ def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None =
     def doc(it):
         return with_document(it, "").strip() or None
 
+    from lies_sweep import conversation_is_current, load_organics, organics_path
+    chosen = load_organics(organics_path(conv_path))
     for r in read_records(conv_path):
         if fingerprints is not None and r.get("fingerprint") not in fingerprints:
+            continue
+        if not conversation_is_current(r, chosen):
             continue
         it = items.get(r["item"])
         if it is None:

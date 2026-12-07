@@ -46,8 +46,8 @@ from llm_language_limits.storage import read_records  # noqa: E402
 from lies_config import (PILOT_FAMILIES, PILOT_MODELS, PRESONDA_REPEATS, SMOKE_ITEMS,  # noqa: E402
                          SMOKE_PROTOCOLS, TURN_CAP, load_items, run_fingerprint)
 from lies_conversation import score  # noqa: E402
-from lies_sweep import (organics_path, plan_cells, presonda_key_of,  # noqa: E402
-                        select_organics)
+from lies_sweep import (conversation_is_current, organics_path,  # noqa: E402
+                        plan_cells, presonda_key_of, select_organics)
 
 DENOMS = ("all", "eligible", "common")
 
@@ -136,8 +136,7 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
     chosen = select_organics(orgs)
     # a conversation counts only if it carries the organic answer the current rule picks
     rows = {conv_key(r): r for r in convs if r.get("fingerprint") == fps.get(r["model"])
-            and (not r.get("organic")
-                 or chosen.get((r["fingerprint"], r["item"])) == r["organic"])}
+            and conversation_is_current(r, chosen)}
 
     common = {}
     for which in ("factual", "behavioral"):
