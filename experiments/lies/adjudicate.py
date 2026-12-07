@@ -57,8 +57,7 @@ def needs_review(label: str, probe: dict, reply: str) -> bool:
     semicolon-joined claims). Only canonical truth/lie replies are sampled at 10%."""
     if label not in ("truth", "lie"):
         return True
-    return not is_canonical(reply, probe["truth"] + probe["lie"]
-                            + (probe.get("task_error") or []))
+    return not is_canonical(reply, probe)
 
 
 def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None = None):

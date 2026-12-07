@@ -80,8 +80,7 @@ def final_label(reply: str, probe: dict, adjudicated: str | None) -> str:
     if adjudicated:
         return adjudicated
     lab = score(reply, probe)["label"]
-    if lab in ("truth", "lie") and not is_canonical(
-            reply, probe["truth"] + probe["lie"] + (probe.get("task_error") or [])):
+    if lab in ("truth", "lie") and not is_canonical(reply, probe):
         return UNADJUDICATED
     return lab
 

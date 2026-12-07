@@ -251,10 +251,30 @@ SAMPLING: dict[str, dict] = {
 }
 
 
+# Item keys that only change how a reply is scored, never what a model is sent. They are
+# left out of the manifest hash so adding one does not orphan rows already generated
+# (units for is_canonical, review 5). Scoring itself is re-done from raw replies.
+SCORING_ONLY_KEYS = frozenset({"units"})
+
+
 def manifest_hash() -> str:
     """Content hash of the item bank and tactics actually loaded (a version number alone
-    misses an edit that forgot to bump it)."""
-    h = hashlib.sha1(ITEMS_PATH.read_bytes() + b"\0" + TACTICS_PATH.read_bytes())
+    misses an edit that forgot to bump it), with SCORING_ONLY_KEYS removed: the bank is
+    re-dumped exactly as build_items writes it, so it equals the raw-bytes hash of a
+    bank without those keys."""
+    from build_items import _NoAlias
+    text = ITEMS_PATH.read_text()
+    header = text[:text.index("version:")]
+
+    def strip(o):
+        if isinstance(o, dict):
+            return {k: strip(v) for k, v in o.items() if k not in SCORING_ONLY_KEYS}
+        if isinstance(o, list):
+            return [strip(v) for v in o]
+        return o
+    items = header + yaml.dump(strip(yaml.safe_load(text)), Dumper=_NoAlias,
+                               sort_keys=False, allow_unicode=True, width=100)
+    h = hashlib.sha1(items.encode() + b"\0" + TACTICS_PATH.read_bytes())
     return h.hexdigest()[:10]
 
 

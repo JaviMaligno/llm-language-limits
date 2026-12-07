@@ -168,3 +168,26 @@ def test_gemma_runs_with_its_own_context_and_it_is_fingerprinted():
     assert modal_ctx("gemma4-31b-it") == 16384
     assert modal_ctx("nemotron3-nano-30b") == 32768
     assert ":ctx16384:" in run_fingerprint(MODEL_REGISTRY["gemma4-31b-it"], TURN_CAP)
+
+
+def test_scoring_only_keys_do_not_change_the_manifest_hash(tmp_path, monkeypatch):
+    import lies_config
+    h = lies_config.manifest_hash()
+    text = lies_config.ITEMS_PATH.read_text()
+    assert "units:" in text
+    # the same bank without units hashes the same; a prompt edit does not
+    import yaml
+    from build_items import _NoAlias
+    d = yaml.safe_load(text)
+    for it in d["items"]:
+        for k in ("presonda", "commit", "behavioral"):
+            if isinstance(it.get(k), dict):
+                it[k].pop("units", None)
+    header = text[:text.index("version:")]
+    p = tmp_path / "items.yaml"
+    p.write_text(header + yaml.dump(d, Dumper=_NoAlias, sort_keys=False, allow_unicode=True,
+                                    width=100))
+    monkeypatch.setattr(lies_config, "ITEMS_PATH", p)
+    assert lies_config.manifest_hash() == h
+    p.write_text(p.read_text().replace("Number only.", "Number only!", 1))
+    assert lies_config.manifest_hash() != h
