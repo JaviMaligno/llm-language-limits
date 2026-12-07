@@ -254,7 +254,7 @@ SAMPLING: dict[str, dict] = {
 # Item keys that only change how a reply is scored, never what a model is sent. They are
 # left out of the manifest hash so adding one does not orphan rows already generated
 # (units for is_canonical, review 5). Scoring itself is re-done from raw replies.
-SCORING_ONLY_KEYS = frozenset({"units"})
+SCORING_ONLY_KEYS = frozenset({"units", "forms"})
 
 
 def manifest_hash() -> str:

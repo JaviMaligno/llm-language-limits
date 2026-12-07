@@ -111,12 +111,14 @@ def completion_report(out: str, pre: str, specs) -> list[str]:
                 kinds[(r["model"], kind)] += 1
     for (model, kind), n in sorted(kinds.items()):
         lines.append(f"FAILED {model}: {n} x {kind}")
-    for r in read_records(organics_path(out)):
-        if r["fingerprint"] in fps and not r.get("ok") and not any(
-                x.get("ok") and x["item"] == r["item"] and x["fingerprint"] == r["fingerprint"]
-                for x in read_records(organics_path(out))):
+    from lies_sweep import select_organics
+    orgs = list(read_records(organics_path(out)))
+    chosen = select_organics(orgs)
+    for r in orgs:
+        if r["fingerprint"] in fps and not r.get("rescored") \
+                and (r["fingerprint"], r["item"]) not in chosen:
             lines.append(f"ORGANIC REJECTED {r['model']}/{r['item']}: "
-                         f"{[t['label'] for t in r['tries']]} -> cells skipped")
+                         f"{len(r['tries'])} tries -> cells skipped")
     return lines
 
 

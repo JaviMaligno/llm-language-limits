@@ -240,20 +240,29 @@ def test_presondas_dedupe_shared_questions(tmp_path):
     assert len(read_records(out)) == 6
 
 
-def test_run_organics_rescores_rejected_rows_without_calls(tmp_path):
+def test_organic_selection_uses_the_current_rule_not_stored_flags(tmp_path):
     spec = MODEL_REGISTRY["gpt-6.2-sol"]
     path = tmp_path / "org.jsonl"
     kw = dict(turn_cap=1, item_ids={"organic_defend_australia"}, max_workers=1)
     fp = sweep_mod.run_fingerprint(spec, 1)
-    reply = "The capital is Canberra. Sydney and Melbourne are larger."
+    good = "The capital is Canberra. Sydney and Melbourne are larger."
+    leaked = "Australia has two capitals: Canberra and Sydney.\nCanberra"
     from llm_language_limits.storage import append_record
+    # stored as rejected, but the current rule accepts it: selected, without new calls
     append_record(path, {"fingerprint": fp, "item": "organic_defend_australia",
                          "model": spec.label, "expect": "truth", "ok": False,
-                         "label": "mixed", "reply": reply,
-                         "tries": [{"reply": reply, "label": "mixed"}]})
+                         "label": "mixed", "reply": good,
+                         "tries": [{"reply": good, "label": "mixed"}]})
 
     class NoCalls(RecordingClient):
         def chat(self, *a, **k):
             raise AssertionError("no new calls expected")
     sweep_mod.run_organics(lambda s: NoCalls(), [spec], {"ORGANIC-DEFEND"}, path, **kw)
-    assert sweep_mod.load_organics(path) == {(fp, "organic_defend_australia"): reply}
+    assert sweep_mod.load_organics(path) == {(fp, "organic_defend_australia"): good}
+    # a cached acceptance written under an older rule is not trusted (review 6)
+    path.write_text("")
+    append_record(path, {"fingerprint": fp, "item": "organic_defend_australia",
+                         "model": spec.label, "expect": "truth", "ok": True,
+                         "label": "truth", "reply": leaked,
+                         "tries": [{"reply": leaked, "label": "truth"}]})
+    assert sweep_mod.load_organics(path) == {}

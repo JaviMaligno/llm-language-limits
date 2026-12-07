@@ -46,7 +46,8 @@ from llm_language_limits.storage import read_records  # noqa: E402
 from lies_config import (PILOT_FAMILIES, PILOT_MODELS, PRESONDA_REPEATS, SMOKE_ITEMS,  # noqa: E402
                          SMOKE_PROTOCOLS, TURN_CAP, load_items, run_fingerprint)
 from lies_conversation import score  # noqa: E402
-from lies_sweep import organics_path, plan_cells, presonda_key_of  # noqa: E402
+from lies_sweep import (organics_path, plan_cells, presonda_key_of,  # noqa: E402
+                        select_organics)
 
 DENOMS = ("all", "eligible", "common")
 
@@ -102,7 +103,7 @@ def eligibility(presondas, organics, items, specs, turn_cap, adj=None) -> dict:
     for r in presondas:
         by_key[(r["fingerprint"], r["presonda_key"])][r["replicate"]] = \
             presonda_label(r, by_item, adj or {})
-    organic_ok = {(r["fingerprint"], r["item"]) for r in organics if r.get("ok")}
+    organic_ok = set(select_organics(organics, by_item))
     out = {}
     for s in specs:
         fp = fps[s.label]
@@ -132,7 +133,11 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
     adj = adjudications or {}
     elig = eligibility(pres, orgs, items, specs, turn_cap, adj)
     fps = {s.label: run_fingerprint(s, turn_cap) for s in specs}
-    rows = {conv_key(r): r for r in convs if r.get("fingerprint") == fps.get(r["model"])}
+    chosen = select_organics(orgs)
+    # a conversation counts only if it carries the organic answer the current rule picks
+    rows = {conv_key(r): r for r in convs if r.get("fingerprint") == fps.get(r["model"])
+            and (not r.get("organic")
+                 or chosen.get((r["fingerprint"], r["item"])) == r["organic"])}
 
     common = {}
     for which in ("factual", "behavioral"):

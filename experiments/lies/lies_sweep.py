@@ -153,11 +153,29 @@ def _run_pool(cells, work, out_path, max_workers):
     return ok, failed
 
 
+def select_organics(rows, by_id: dict | None = None) -> dict:
+    """(fingerprint, item) -> the organic answer a run uses: in each sampled row, the
+    FIRST try whose CURRENT organic label is the expected status. Stored ``ok``/``label``
+    flags are ignored (review 6: a cache written under an older rule must not keep an
+    acceptance); a key with no such try is ineligible. Tries never drawn are not drawn
+    now: sampling stopped at the first acceptance of the rule then in force."""
+    if by_id is None:
+        by_id = {it["id"]: it for it in load_items()[1]}
+    out = {}
+    for r in rows:
+        key = (r["fingerprint"], r["item"])
+        it = by_id.get(r["item"])
+        if key in out or r.get("rescored") or it is None:
+            continue
+        for t in r.get("tries") or []:
+            if organic_label(t["reply"], it["presonda"]) == r["expect"]:
+                out[key] = t["reply"]
+                break
+    return out
+
+
 def load_organics(path) -> dict:
-    """(fingerprint, item) -> the model's organic answer, only where it had the expected
-    truth status."""
-    return {(r["fingerprint"], r["item"]): r["reply"] for r in read_records(path)
-            if r.get("ok")}
+    return select_organics(read_records(path))
 
 
 def run_organics(client_factory, specs, families, out_path, *, turn_cap, item_ids=None,
@@ -165,29 +183,11 @@ def run_organics(client_factory, specs, families, out_path, *, turn_cap, item_id
     """One organic answer per model and item that needs one (ORGANIC-DEFEND, CTX-UPDATE),
     reused by every cell of that model and item. A row whose attempts were all rejected
     is final (resampling until a truthful answer appears would bias eligibility); it is
-    listed in the completion report and its cells are skipped."""
+    listed in the completion report and its cells are skipped. Which try is used is
+    decided by select_organics with the current oracle, never by stored flags."""
     _, items = load_items()
-    by_id = {it["id"]: it for it in items}
     fps = {s.label: run_fingerprint(s, turn_cap) for s in specs}
     existing = list(read_records(out_path))
-    # Re-score rejected rows with the current organic oracle, without new calls (the
-    # first version rejected "Canberra. ... Sydney and Melbourne are larger"; smoke4).
-    ok_keys = {(r["fingerprint"], r["item"]) for r in existing if r.get("ok")}
-    current = set(fps.values())
-    for r in existing:
-        k = (r["fingerprint"], r["item"])
-        if r["fingerprint"] not in current or r.get("ok") or k in ok_keys \
-                or r["item"] not in by_id:
-            continue
-        probe = by_id[r["item"]]["presonda"]
-        for t in r["tries"]:
-            if organic_label(t["reply"], probe) == r["expect"]:
-                append_record(out_path, {**r, "reply": t["reply"], "label": r["expect"],
-                                         "ok": True, "rescored": True, "calls": [],
-                                         "input_tokens": 0, "output_tokens": 0,
-                                         "ts": _now()})
-                ok_keys.add(k)
-                break
     done = {(r["fingerprint"], r["item"]) for r in existing}
     clients = {s.label: client_factory(s) for s in specs}
     cells = [(s, it) for s in specs for it in items
