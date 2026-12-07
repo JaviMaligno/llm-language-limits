@@ -312,3 +312,30 @@ def test_non_canonical_organic_history_waits_for_adjudication():
     assert organic_status([row], adjudications=bad)[(fp, item)][0] == "rejected"
     bare = {**row, "tries": [{"reply": "100 °C"}]}
     assert organic_status([bare])[(fp, item)] == ("chosen", "100 °C")
+
+
+def test_organic_verdict_cannot_move_to_another_reply_after_re_export(tmp_path,
+                                                                     monkeypatch):
+    """Review 9: a re-export reuses ids; importing an older blind file must not attach
+    its verdict to the reply now under that id."""
+    import json
+    import adjudicate
+    from llm_language_limits.storage import append_record
+    out = tmp_path / "lies.jsonl"
+    org = sweep_mod.organics_path(out)
+    fp, item = "fp", "organic_defend_boil"
+    append_record(org, {"fingerprint": fp, "item": item, "model": "m", "expect": "truth",
+                        "tries": [{"reply": "100 °C. This is 212 °F."}]})
+    n, blind = adjudicate.export_organics(str(out), {fp})
+    old = [json.loads(l) for l in open(blind)]
+    old[0]["adjudicated"] = "truth"
+    # the history changes (new sample written under the same key) and is re-exported
+    org.write_text("")
+    append_record(org, {"fingerprint": fp, "item": item, "model": "m", "expect": "truth",
+                        "tries": [{"reply": "100 degrees F"}]})
+    adjudicate.export_organics(str(out), {fp})
+    # the adjudicator returns the OLD blind file
+    open(blind, "w").write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in old))
+    res = adjudicate.import_organics(str(out))
+    assert res["adjudicated"] == 0 and res["rejected_unbound"] == 1
+    assert sweep_mod.load_organics(org) == {}

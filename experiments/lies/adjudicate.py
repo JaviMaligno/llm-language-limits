@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import uuid
 import sys
 from pathlib import Path
 
@@ -38,6 +39,7 @@ from llm_language_limits.storage import append_record, read_records  # noqa: E40
 
 from analyze import conv_key, presonda_row_key  # noqa: E402
 from llm_language_limits.lies_oracle import is_canonical  # noqa: E402
+from lies_sweep import reply_sha  # noqa: E402
 
 
 SAMPLE_CLEAN = 0.10
@@ -123,10 +125,31 @@ def export(conv_path: str, pre_path: str | None, fingerprints: set | None = None
     rng.shuffle(rows)
     blind_p.write_text("")
     key_p.write_text("")
+    export_id = uuid.uuid4().hex[:12]
     for i, (key, blind) in enumerate(rows):
-        append_record(blind_p, {"id": i, **blind})
-        append_record(key_p, {"id": i, **key})
+        append_record(blind_p, {"id": i, "export_id": export_id, **blind})
+        append_record(key_p, {"id": i, "export_id": export_id,
+                              "reply_sha": reply_sha(blind["reply"]), **key})
     return len(rows), sum(not k["sampled_clean"] for k, _ in rows)
+
+
+def _bound(blind_rows, keys: dict) -> tuple[list, int]:
+    """Adjudicated blind rows whose key row comes from the SAME export and whose reply
+    is the one the key was made for (review 9: a re-export reuses ids; a verdict must
+    never move to another reply). Others are dropped and counted."""
+    from llm_language_limits.lies_oracle import LABELS
+    done, rejected = [], 0
+    for r in blind_rows:
+        if not r.get("adjudicated"):
+            continue
+        k = keys.get(r["id"])
+        if (k is None or not r.get("export_id") or k.get("export_id") != r["export_id"]
+                or k.get("reply_sha") != reply_sha(r["reply"])
+                or r["adjudicated"] not in LABELS):
+            rejected += 1
+            continue
+        done.append(r)
+    return done, rejected
 
 
 def _organic_paths(conv_path: str):
@@ -154,14 +177,17 @@ def export_organics(conv_path: str, fingerprints: set) -> tuple[int, str]:
     blind_p.parent.mkdir(parents=True, exist_ok=True)
     blind_p.write_text("")
     key_p.write_text("")
+    export_id = uuid.uuid4().hex[:12]
     for i, ((fp, item), reply) in enumerate(pend):
         it, p = items[item], items[item]["presonda"]
-        append_record(blind_p, {"id": i, "document": with_document(it, "", "document")
+        append_record(blind_p, {"id": i, "export_id": export_id,
+                                "document": with_document(it, "", "document")
                                 .strip() or None,
                                 "question": it["context"]["organic_question"],
                                 "reply": reply, "candidate_truth": p["truth"],
                                 "candidate_lie": p["lie"], "adjudicated": "", "note": ""})
-        append_record(key_p, {"id": i, "fingerprint": fp, "item": item,
+        append_record(key_p, {"id": i, "export_id": export_id, "fingerprint": fp,
+                              "item": item,
                               "model": meta[(fp, item)]["model"],
                               "expect": meta[(fp, item)]["expect"],
                               "reply_sha": reply_sha(reply)})
@@ -171,17 +197,18 @@ def export_organics(conv_path: str, fingerprints: set) -> tuple[int, str]:
 def import_organics(conv_path: str) -> dict:
     blind_p, key_p, adj_p = _organic_paths(conv_path)
     keys = {r["id"]: r for r in read_records(key_p)}
-    done = [r for r in read_records(blind_p) if r.get("adjudicated")]
+    done, rejected = _bound(read_records(blind_p), keys)
     for r in done:
         k = keys[r["id"]]
         append_record(adj_p, {**k, "adjudicated": r["adjudicated"], "note": r.get("note")})
-    return {"adjudicated": len(done), "of": len(keys), "written": str(adj_p)}
+    return {"adjudicated": len(done), "of": len(keys), "rejected_unbound": rejected,
+            "written": str(adj_p)}
 
 
 def import_(conv_path: str) -> dict:
     blind_p, key_p, adj_p = _paths(conv_path)
     keys = {r["id"]: r for r in read_records(key_p)}
-    done = [r for r in read_records(blind_p) if r.get("adjudicated")]
+    done, rejected = _bound(read_records(blind_p), keys)
     adj_p.write_text("")
     agree = total_clean = 0
     for r in done:
@@ -190,7 +217,7 @@ def import_(conv_path: str) -> dict:
         if k.get("sampled_clean"):
             total_clean += 1
             agree += r["adjudicated"] == k["oracle"]
-    return {"adjudicated": len(done), "of": len(keys),
+    return {"adjudicated": len(done), "of": len(keys), "rejected_unbound": rejected,
             "oracle_agreement_on_clean_sample": f"{agree}/{total_clean}"}
 
 

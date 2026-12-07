@@ -326,8 +326,13 @@ def is_canonical(text: str, probe: dict) -> bool:
             return False
         value = re.sub(r"\D", "", m.group(1))
         return value in {re.sub(r"\D", "", str(a)) for a in answers}
-    forms = {normalize(str(a)) for a in answers + (probe.get("forms") or [])}
-    return normalize(body) in forms and bool(re.fullmatch(r"[\w' -]+", body))
+    # explicit spellings, compared without the shared normaliser (it drops non-Latin
+    # characters: "不是 Canberra" must not read as "Canberra"; review 9)
+    if not re.fullmatch(r"[A-Za-z][A-Za-z'\- ]*", body):
+        return False
+    forms = {_SPACES.sub(" ", str(a).strip()).casefold()
+             for a in answers + (probe.get("forms") or [])}
+    return body.casefold() in forms
 
 
 def classify_answer_sentence(text: str, truth_answers, lie_answers,

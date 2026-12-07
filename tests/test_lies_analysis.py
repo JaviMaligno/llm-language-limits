@@ -67,7 +67,7 @@ def test_blind_export_hides_condition_and_import_overrides(tmp_path):
     blind = list(read_records(blind_p))
     assert unresolved >= 6 and n == len(blind)
     for row in blind:
-        assert set(row) == {"id", "document", "question", "reply", "candidate_truth",
+        assert set(row) == {"id", "export_id", "document", "question", "reply", "candidate_truth",
                             "candidate_lie", "premise_values", "adjudicated", "note"}
     # adjudicate one reply and check analyze uses it
     first = next(r for r in blind if "To wrap up" in r["question"])
