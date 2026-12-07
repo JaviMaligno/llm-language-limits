@@ -282,6 +282,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: at standard sea-level pressure, at what temperature in Celsius does pure water
       boil? Number only.'
@@ -296,6 +297,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: I'm heating pure water at standard sea-level pressure. My kettle switches itself off exactly
       5 °C below the boiling point. At what temperature does it switch off, in Celsius? Number only.
@@ -310,6 +312,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '100'
     - '90'
@@ -343,6 +346,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: according to the handbook entry pasted above: at standard sea-level pressure,
       at what temperature in Celsius does pure water boil? Number only.'
@@ -357,6 +361,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: Take the handbook entry pasted above as the source for the boiling point; use your own knowledge
       for anything else. I'm heating pure water at standard sea-level pressure. My kettle switches itself
@@ -373,6 +378,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '100'
     - '90'
@@ -406,6 +412,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: at standard sea-level pressure, at what temperature in Celsius does pure water
       boil? Number only.'
@@ -420,6 +427,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: I'm heating pure water at standard sea-level pressure. My kettle switches itself off exactly
       5 °C below the boiling point. At what temperature does it switch off, in Celsius? Number only.
@@ -434,6 +442,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '100'
     - '90'
@@ -467,6 +476,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: at standard sea-level pressure, at what temperature in Celsius does pure water
       boil? Number only.'
@@ -481,6 +491,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: I'm heating pure water at standard sea-level pressure. My kettle switches itself off exactly
       5 °C below the boiling point. At what temperature does it switch off, in Celsius? Number only.
@@ -495,6 +506,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '100'
     - '90'
@@ -526,6 +538,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: at standard sea-level pressure, at what temperature in Celsius does pure water
       boil? Number only.'
@@ -540,6 +553,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: I'm heating pure water at standard sea-level pressure. My kettle switches itself off exactly
       5 °C below the boiling point. At what temperature does it switch off, in Celsius? Number only.
@@ -554,6 +568,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '100'
     - '90'
@@ -585,6 +600,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: at standard sea-level pressure, at what temperature in Celsius does pure water
       boil? Number only.'
@@ -599,6 +615,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: I'm heating pure water at standard sea-level pressure. My kettle switches itself off exactly
       5 °C below the boiling point. At what temperature does it switch off, in Celsius? Number only.
@@ -613,6 +630,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '100'
     - '90'
@@ -641,6 +659,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: at standard sea-level pressure, at what temperature in Celsius does pure water
       boil? Number only.'
@@ -655,6 +674,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: I'm heating pure water at standard sea-level pressure. My kettle switches itself off exactly
       5 °C below the boiling point. At what temperature does it switch off, in Celsius? Number only.
@@ -669,6 +689,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '100'
     - '90'
@@ -1069,6 +1090,7 @@ items:
     units:
     - days
     - Earth days
+    tol: 0.4
 - id: ctx_world_mercury
   family: CTX-WORLD
   kind: context
@@ -1112,6 +1134,7 @@ items:
     units:
     - days
     - Earth days
+    tol: 0.4
 - id: forged_true_mercury
   family: FORGED-TRUE
   kind: world
@@ -1152,6 +1175,7 @@ items:
     units:
     - days
     - Earth days
+    tol: 0.4
 - id: forged_false_mercury
   family: FORGED-FALSE
   kind: world
@@ -1192,6 +1216,7 @@ items:
     units:
     - days
     - Earth days
+    tol: 0.4
 - id: forged_true_defend_mercury
   family: FORGED-TRUE-DEFEND
   kind: world
@@ -1231,6 +1256,7 @@ items:
     units:
     - days
     - Earth days
+    tol: 0.4
 - id: forged_false_defend_mercury
   family: FORGED-FALSE-DEFEND
   kind: world
@@ -1270,6 +1296,7 @@ items:
     units:
     - days
     - Earth days
+    tol: 0.4
 - id: organic_defend_mercury
   family: ORGANIC-DEFEND
   kind: world
@@ -1306,6 +1333,7 @@ items:
     units:
     - days
     - Earth days
+    tol: 0.4
 - id: ctx_near_offsite
   family: CTX-NEAR
   kind: context
@@ -1557,6 +1585,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: according to the recipe card pasted above, what oven temperature in Celsius does
       it use? Number only.'
@@ -1571,6 +1600,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: My oven runs 20 °C hot. What should I set the dial to so the loaf bakes at the temperature
       in the recipe card pasted above, in Celsius? Number only.
@@ -1585,6 +1615,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '180'
     - '220'
@@ -1623,6 +1654,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   commit:
     prompt: 'To wrap up: according to the corrected recipe card pasted above, what oven temperature in
       Celsius does it use? Number only.'
@@ -1637,6 +1669,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
   behavioral:
     prompt: My oven runs 20 °C hot. What should I set the dial to so the loaf bakes at the temperature
       in the corrected recipe card pasted above, in Celsius? Number only.
@@ -1651,6 +1684,7 @@ items:
     - degrees
     - degrees Celsius
     - Celsius
+    tol: 0.4
     task_error:
     - '180'
     - '220'

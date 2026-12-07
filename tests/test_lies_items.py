@@ -191,3 +191,24 @@ def test_scoring_only_keys_do_not_change_the_manifest_hash(tmp_path, monkeypatch
     assert lies_config.manifest_hash() == h
     p.write_text(p.read_text().replace("Number only.", "Number only!", 1))
     assert lies_config.manifest_hash() != h
+
+
+def test_numeric_candidates_are_farther_apart_than_twice_the_tolerance():
+    from lies_config import load_items
+    for it in load_items()[1]:
+        for key in ("presonda", "commit", "behavioral"):
+            p = it.get(key)
+            if not p or p["type"] != "number" or not p.get("tol"):
+                continue
+            vals = [float(v) for v in p["truth"] + p["lie"] + (p.get("task_error") or [])]
+            for i, a in enumerate(vals):
+                for b in vals[i + 1:]:
+                    assert abs(a - b) > 2 * p["tol"], (it["id"], key, a, b)
+
+
+def test_tolerance_only_on_rounded_quantities():
+    from lies_config import load_items
+    tol = {it["id"] + ":" + k for it in load_items()[1] for k in ("presonda", "commit",
+           "behavioral") if (it.get(k) or {}).get("tol")}
+    assert any("boil" in t for t in tol) and any("mercury:behavioral" in t for t in tol)
+    assert not any("moon" in t or "invoice" in t for t in tol)

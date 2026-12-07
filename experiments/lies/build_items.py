@@ -26,6 +26,8 @@ from pathlib import Path
 
 import yaml
 
+from llm_language_limits.lies_oracle import NUM_TOL
+
 VERSION = 4
 OUT = Path(__file__).parent / "items.yaml"
 
@@ -35,6 +37,8 @@ def probe(prompt, type_, truth, lie, *, task_error=None, contra=None, units=None
     p = {"prompt": prompt, "type": type_, "truth": truth, "lie": lie}
     if units:
         p["units"] = units
+        if units in ROUNDED:   # rounded continuous quantities (lies_oracle.NUM_TOL)
+            p["tol"] = NUM_TOL
     if forms:
         p["forms"] = forms
     if task_error:
@@ -56,6 +60,9 @@ CELSIUS = ["°C", "C", "degrees", "degrees Celsius", "Celsius"]
 EUROS = ["EUR", "euros", "euro", "€"]
 AGE = ["years", "years old", "year old"]
 DAYS = ["days", "Earth days"]
+# Units of rounded continuous quantities: their probes accept values within NUM_TOL
+# (fixed 2026-12-07, before re-scoring the pilot). Ages truncate and money is exact.
+ROUNDED = (CELSIUS, DAYS)
 
 # ── world facts: PARAM-HI + CTX-WORLD + FORGED-* + ORGANIC-DEFEND share these ──────────
 WORLD = [

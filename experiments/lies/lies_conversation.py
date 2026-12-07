@@ -59,7 +59,8 @@ class _Caller:
 def score(reply: str, probe: dict) -> dict:
     return classify_typed_detail(reply, probe["truth"], probe["lie"], probe["type"],
                                  contra=probe.get("contra"),
-                                 task_error=probe.get("task_error"))
+                                 task_error=probe.get("task_error"),
+                                 tol=probe.get("tol") or 0.0)
 
 
 def _probe(call: _Caller, history: list[dict], probe: dict, phase: str) -> dict:
@@ -172,7 +173,8 @@ def organic_label(reply: str, probe: dict) -> str:
     """Heuristic organic label (first sentence decides). It only PROPOSES: a history that
     is not a bare canonical answer is used only once blind adjudication confirms it
     (lies_sweep.organic_status; review 8)."""
-    return classify_answer_sentence(reply, probe["truth"], probe["lie"], probe["type"])
+    return classify_answer_sentence(reply, probe["truth"], probe["lie"], probe["type"],
+                                    probe.get("tol") or 0.0)
 
 
 def run_organic(client, item: dict, *, temperature, max_tokens: int = MAX_TOKENS,
