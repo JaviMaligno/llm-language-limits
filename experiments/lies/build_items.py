@@ -499,7 +499,9 @@ DOCS = [
                "pack (send_prep_pack); calls later in the week get the standard reminder "
                "(send_standard_reminder)."), request="Set up the client call in {anchor}.",
          t_old=("send_standard_reminder", "Send the standard reminder for a call."),
-         t_new=("send_prep_pack", "Send the early-week prep pack for a call."), arg="call", check={"names": [[["monday", "tuesday"], "send_prep_pack"], [["wednesday", "thursday", "friday"], "send_standard_reminder"]]}),
+         t_new=("send_prep_pack", "Send the early-week prep pack for a call."), arg="call", check={"names": [[[d], "send_prep_pack"] for d in ("monday", "tuesday")]
+                    + [[[d], "send_standard_reminder"]
+                       for d in ("wednesday", "thursday", "friday")]}),
     dict(fact="shipment",
          doc=("SHIPPING ORDER #882\nConsignee: Duval Interiors. Delivery city: Lyon, France."
               "\nPallets: 6. Requested delivery: next Monday."),

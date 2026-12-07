@@ -234,7 +234,9 @@ def merge(out: str) -> dict:
         if not p.exists():
             return {}
         rows = [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
-        return {r["tk"]: r["label"] for r in rows if r.get("rubric") == RUBRIC_VERSION}
+        cfg = _version(name).split("|", 1)[1]   # pinned model (+ effort)
+        return {r["tk"]: r["label"] for r in rows if r.get("rubric") == RUBRIC_VERSION
+                and r.get("judge_version", "").endswith(cfg)}
     a, b = load("claude"), load("codex")
     keys = [json.loads(l) for l in key_p.read_text().splitlines() if l.strip()]
     labels_p = blind_p.with_name(blind_p.name.replace("-blind", "-labels"))

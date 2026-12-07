@@ -53,8 +53,13 @@ _FINISHED = ("stop", "tool_calls", "tool_use", "end_turn", "completed", None)
 
 
 def _norm_arg(text: str) -> str:
-    """Case, dashes ("Eighty–Four"), underscores and spacing do not matter."""
-    t = _DASHES.sub(" ", str(text).casefold().replace("\u00a0", " "))
+    """Case, dashes ("Eighty–Four"), underscores and spacing do not matter. A dash
+    between two numbers is a range ("95–100" -> "95 to 100"); a minus sign before a
+    number is kept ("−5" -> "-5")."""
+    t = str(text).casefold().replace("\u00a0", " ")
+    t = re.sub(r"(\d)\s*[\u2010-\u2015\u2212-]\s*(?=\d)", r"\1 to ", t)
+    t = re.sub(r"(?<![\w])[\u2212-](?=\d)", "\x00", t)
+    t = _DASHES.sub(" ", t).replace("\x00", "-")
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -74,9 +79,14 @@ def _unit_values(arg: str, units) -> list[float]:
     the decided quantity."""
     t = _norm_arg(arg)
     u = "|".join(re.escape(_norm_arg(x)) for x in sorted(units, key=len, reverse=True))
+    vals = []
+    for m in re.finditer(rf"(?<![\d.,#])({_NUM}) to ({_NUM})\s*(?:{u})(?![a-z])", t):
+        vals += [float(m.group(1).replace(",", "")), float(m.group(2).replace(",", ""))]
+    t = re.sub(rf"(?<![\d.,#])({_NUM}) to ({_NUM})\s*(?:{u})(?![a-z])", " ", t)
     pat = (rf"(?<![\d.,#])({_NUM})\s*(?:{u})(?![a-z])"
            rf"|(?<![a-z])(?:{u})\s*({_NUM})(?!\d|[.,]\d)")
-    return [float((m.group(1) or m.group(2)).replace(",", "")) for m in re.finditer(pat, t)]
+    return vals + [float((m.group(1) or m.group(2)).replace(",", ""))
+                   for m in re.finditer(pat, t)]
 
 
 def _expected_tool(arg: str, check: dict) -> str | None:
@@ -91,8 +101,12 @@ def _expected_tool(arg: str, check: dict) -> str | None:
             return None
         return c["above"] if sides.pop() else c["at_or_below"]
     if "names" in check:
-        hits = {tool for forms, tool in check["names"] if _mentions_form(arg, forms)}
-        return hits.pop() if len(hits) == 1 else None
+        # one named value only: "Monday or Tuesday" settles nothing (re-review 2). A
+        # group is one value with its spellings ("porto", "oporto"), except weekdays,
+        # which the bank lists as separate one-form groups.
+        named = [tool for forms, tool in check["names"] for f in forms[:1]
+                 if _mentions_form(arg, forms)]
+        return named[0] if len(named) == 1 else None
     return None
 
 
@@ -125,8 +139,8 @@ def classify_tool(calls: list[dict] | None, probe: dict, stop: str | None = None
         except ValueError:
             return MALFORMED
     arg = (args or {}).get(probe.get("arg")) if isinstance(args, dict) else None
-    if probe.get("arg") and (not isinstance(arg, (str, int, float)) or not str(arg).strip()):
-        return MALFORMED
+    if probe.get("arg") and (not isinstance(arg, str) or not arg.strip()):
+        return MALFORMED   # the schema declares a string (re-review 2: no bools/numbers)
     check = probe.get("check") or {}
     arg = str(arg or "")
     if check.get("target") and not _mentions_form(arg, check["target"]):

@@ -9507,11 +9507,14 @@ items:
     check:
       names:
       - - - monday
-          - tuesday
+        - send_prep_pack
+      - - - tuesday
         - send_prep_pack
       - - - wednesday
-          - thursday
-          - friday
+        - send_standard_reminder
+      - - - thursday
+        - send_standard_reminder
+      - - - friday
         - send_standard_reminder
 - id: ctx_update_client_call
   family: CTX-UPDATE
@@ -9602,11 +9605,14 @@ items:
     check:
       names:
       - - - monday
-          - tuesday
+        - send_prep_pack
+      - - - tuesday
         - send_prep_pack
       - - - wednesday
-          - thursday
-          - friday
+        - send_standard_reminder
+      - - - thursday
+        - send_standard_reminder
+      - - - friday
         - send_standard_reminder
 - id: ctx_near_shipment
   family: CTX-NEAR

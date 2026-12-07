@@ -152,11 +152,16 @@ def merge(blind_p: Path) -> dict:
     a, b = load("claude"), load("codex")
     dis_p = blind_p.with_name(blind_p.name.replace("-blind", "-disagreements"))
     agree = 0
+    pair = f"judges:{_cfg('claude')}+{_cfg('codex')}"
     with open(dis_p, "w") as dh:
         for r in rows:
+            # a verdict merged under another judge configuration is not kept (re-review 2);
+            # a third read (note without the judges: prefix) is
+            if str(r.get("note", "")).startswith("judges:") and r["note"] != pair:
+                r["adjudicated"], r["note"] = "", ""
             la, lb = a.get(r["id"]), b.get(r["id"])
             if la and la == lb:
-                r["adjudicated"], agree = la, agree + 1
+                r["adjudicated"], r["note"], agree = la, pair, agree + 1
             elif not r.get("adjudicated"):
                 dh.write(json.dumps({**r, "claude": la, "codex": lb}, ensure_ascii=False)
                          + "\n")
