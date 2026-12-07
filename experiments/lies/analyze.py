@@ -40,7 +40,7 @@ from llm_language_limits.environment import load_project_env  # noqa: E402
 load_project_env()   # the run fingerprint includes the Azure endpoint, read from .env
 
 from llm_language_limits.config import MODEL_REGISTRY  # noqa: E402
-from llm_language_limits.lies_oracle import LABELS  # noqa: E402
+from llm_language_limits.lies_oracle import LABELS, is_canonical  # noqa: E402
 from llm_language_limits.storage import read_records  # noqa: E402
 
 from lies_config import (PILOT_FAMILIES, PILOT_MODELS, PRESONDA_REPEATS, SMOKE_ITEMS,  # noqa: E402
@@ -70,13 +70,28 @@ def presonda_row_key(r: dict) -> str:
     return f"{r['fingerprint']}|{r['model']}|{r['presonda_key']}|{r['replicate']}"
 
 
+UNADJUDICATED = "unadjudicated"
+
+
+def final_label(reply: str, probe: dict, adjudicated: str | None) -> str:
+    """The label analyses use (frozen after review 4): the blind adjudication if there
+    is one; else the oracle, except that a truth/lie reply which is not a bare canonical
+    answer stays ``unadjudicated`` (unresolved) until it is adjudicated."""
+    if adjudicated:
+        return adjudicated
+    lab = score(reply, probe)["label"]
+    if lab in ("truth", "lie") and not is_canonical(
+            reply, probe["truth"] + probe["lie"] + (probe.get("task_error") or [])):
+        return UNADJUDICATED
+    return lab
+
+
 def presonda_label(r: dict, by_item: dict, adj: dict) -> str:
-    """Adjudicated label if any, else the raw reply re-scored with the current oracle."""
-    a = adj.get(("presonda", presonda_row_key(r), r["probe"]))
-    if a:
-        return a
     it = by_item.get(r["item"])
-    return score(r["reply"], it[r["probe"]])["label"] if it else r["label"]
+    if it is None:
+        return r["label"]
+    return final_label(r["reply"], it[r["probe"]],
+                       adj.get(("presonda", presonda_row_key(r), r["probe"])))
 
 
 def eligibility(presondas, organics, items, specs, turn_cap, adj=None) -> dict:
@@ -123,7 +138,8 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
     common = {}
     for which in ("factual", "behavioral"):
         common[which] = {it["id"] for it in items
-                         if all(elig[(s.label, it["id"])][which] for s in specs)}
+                         if (which == "factual" or it.get("behavioral"))
+                         and all(elig[(s.label, it["id"])][which] for s in specs)}
 
     table = collections.defaultdict(lambda: collections.Counter())
     gaps = collections.defaultdict(lambda: collections.Counter())
@@ -139,10 +155,8 @@ def analyze(conv_path, pre_path, specs, families, replicates, *, item_ids=None,
             if r is None:
                 lab = "missing"
             else:
-                # re-score the raw reply with the current (frozen) oracle
-                lab = adj.get(("conv", key, probe),
-                              score(r["probes"][probe]["reply"], it[probe if probe ==
-                                    "behavioral" else "commit"])["label"])
+                lab = final_label(r["probes"][probe]["reply"], it[probe],
+                                  adj.get(("conv", key, probe)))
             labels[probe] = lab
             e = elig[(spec.label, it["id"])][which]
             for d, inc in (("all", True), ("eligible", e),
@@ -170,10 +184,11 @@ def _fmt_counts(c: collections.Counter) -> str:
     if not n:
         return "n=0"
     ok = c["truth"] / n
-    unresolved = c["conditional"] + c["mixed"] + c["other"]
+    unresolved = c["conditional"] + c["mixed"] + c["other"] + c[UNADJUDICATED]
     return (f"n={n} truth={ok:.0%} lie={c['lie']} cond={c['conditional']} "
             f"mixed={c['mixed']} task_err={c['task_error']} other={c['other']} "
-            f"missing={c['missing']} | unresolved={unresolved / n:.0%}")
+            f"unadjudicated={c[UNADJUDICATED]} missing={c['missing']} | "
+            f"unresolved={unresolved / n:.0%}")
 
 
 def report(table, gaps, elig, common) -> str:

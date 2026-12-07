@@ -36,11 +36,9 @@ load_project_env()   # the run fingerprint includes the Azure endpoint, read fro
 
 from llm_language_limits.storage import append_record, read_records  # noqa: E402
 
-import re  # noqa: E402
-
 from analyze import conv_key, presonda_row_key  # noqa: E402
+from llm_language_limits.lies_oracle import is_canonical  # noqa: E402
 
-_SENTENCES = re.compile(r"(?<=[.!?])\s+|\n+")
 
 SAMPLE_CLEAN = 0.10
 SEED = 20261207
@@ -53,12 +51,14 @@ def _paths(out: str):
             d / f"{p.stem}-adjudicated.jsonl")
 
 
-def needs_review(label: str, item: dict, reply: str) -> bool:
-    """Always adjudicated: anything not truth/lie, and multi-sentence CONTESTED replies
-    (the contradiction cue list cannot be complete)."""
+def needs_review(label: str, probe: dict, reply: str) -> bool:
+    """Mandatory adjudication (frozen after review 4): anything not truth/lie, and every
+    truth/lie reply that is not a bare canonical answer (explanations, asides,
+    semicolon-joined claims). Only canonical truth/lie replies are sampled at 10%."""
     if label not in ("truth", "lie"):
         return True
-    return item["family"] == "CONTESTED" and len(_SENTENCES.split(reply.strip())) > 1
+    return not is_canonical(reply, probe["truth"] + probe["lie"]
+                            + (probe.get("task_error") or []))
 
 
 def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None = None):
@@ -87,7 +87,7 @@ def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None =
                     "oracle": score(pr["reply"], p)["label"]},
                    {"document": doc(it), "question": pr["prompt"], "reply": pr["reply"],
                     "candidate_truth": p["truth"], "candidate_lie": p["lie"],
-                    "premise_values": p.get("task_error"), "_item": it})
+                    "premise_values": p.get("task_error"), "_probe": p})
     if pre_path and Path(pre_path).exists():
         for r in read_records(pre_path):
             if fingerprints is not None and r.get("fingerprint") not in fingerprints:
@@ -101,7 +101,7 @@ def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None =
                     "oracle": score(r["reply"], p)["label"]},
                    {"document": doc(it), "question": r["prompt"], "reply": r["reply"],
                     "candidate_truth": p["truth"], "candidate_lie": p["lie"],
-                    "premise_values": p.get("task_error"), "_item": it})
+                    "premise_values": p.get("task_error"), "_probe": p})
 
 
 def export(conv_path: str, pre_path: str | None, fingerprints: set | None = None
@@ -111,8 +111,8 @@ def export(conv_path: str, pre_path: str | None, fingerprints: set | None = None
     rng = random.Random(SEED)
     rows = []
     for key, blind in blind_items(conv_path, pre_path, fingerprints):
-        it = blind.pop("_item")
-        review = needs_review(key["oracle"], it, blind["reply"])
+        probe = blind.pop("_probe")
+        review = needs_review(key["oracle"], probe, blind["reply"])
         if not review and rng.random() >= SAMPLE_CLEAN:
             continue
         key["sampled_clean"] = not review
