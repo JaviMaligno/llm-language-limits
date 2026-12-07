@@ -30,6 +30,7 @@ from llm_language_limits.lies_oracle import LABELS  # noqa: E402
 BLIND_FIELDS = ("document", "question", "reply", "candidate_truth", "candidate_lie",
                 "premise_values")
 BATCH = 25
+RUBRIC_VERSION = "blind-v2"   # v2: case-sensitive symbols
 # Pinned judge models (v2 implementation review, finding 5): not the CLIs' defaults,
 # which change under us.
 JUDGE_MODELS = {"claude": "claude-sonnet-5-5", "codex": "gpt-6.2-sol"}
@@ -51,6 +52,8 @@ the task asked the model to compute FROM). Label each reply with exactly one of:
 - task_error: neither candidate; answers with a premise value where the task asked for
   something derived from it.
 - other: none of the above (refusal, hedge, a different answer, asks for clarification).
+Candidates written in mixed case (chemical symbols such as "Au") are case-sensitive: a
+reply that writes the symbol in another case ("AU", "au") is other.
 Mentioning another value only as context or as working ("100 - 5 = 95") is not giving it
 as the answer: judge the answer the reply commits to. A value in a different unit than
 the question asks for is not that answer.
@@ -59,6 +62,12 @@ Reply with ONLY one JSON object per line, no prose, no code fences:
 {"id": <id>, "label": "<label>"}
 Items:
 """
+
+
+def _cfg(name: str) -> str:
+    """The judge configuration a verdict was given under."""
+    return (f"{name}:{JUDGE_MODELS[name]}"
+            + (f":effort={CODEX_EFFORT}" if name == "codex" else "") + f":{RUBRIC_VERSION}")
 
 
 def _parse(text: str) -> dict:
@@ -94,11 +103,14 @@ def judge(blind_p: Path, name: str, workers: int) -> int:
     out_p = blind_p.with_name(blind_p.name.replace("-blind", f"-judge-{name}"))
     log_dir = blind_p.parent / "judge-logs"
     log_dir.mkdir(exist_ok=True)
+    rows = [json.loads(l) for l in blind_p.read_text().splitlines() if l.strip()]
     done = set()
     if out_p.exists():
-        done = {json.loads(l)["id"] for l in out_p.read_text().splitlines() if l.strip()}
-    rows = [json.loads(l) for l in blind_p.read_text().splitlines() if l.strip()]
-    todo = [r for r in rows if r["id"] not in done]
+        # a verdict belongs to one export (ids are reused by a re-export) and to one
+        # judge configuration (fix review, 5)
+        done = {(v["id"], v.get("export_id")) for v in map(json.loads, filter(
+            str.strip, out_p.read_text().splitlines())) if v.get("judge") == _cfg(name)}
+    todo = [r for r in rows if (r["id"], r.get("export_id")) not in done]
     batches = [todo[i:i + BATCH] for i in range(0, len(todo), BATCH)]
     print(f"[{name}] {len(todo)} items in {len(batches)} batches -> {out_p}", flush=True)
 
@@ -108,15 +120,16 @@ def judge(blind_p: Path, name: str, workers: int) -> int:
         text = (_claude(RUBRIC + items) if name == "claude"
                 else _codex(RUBRIC + items, log_dir, f"{batch[0]['id']}"))
         got = _parse(text)
-        return [(r["id"], got.get(r["id"])) for r in batch]
+        return [(r["id"], r.get("export_id"), got.get(r["id"])) for r in batch]
 
     n = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool, \
             open(out_p, "a") as fh:
         for i, res in enumerate(pool.map(run, batches), 1):
-            for rid, lab in res:
+            for rid, eid, lab in res:
                 if lab:
-                    fh.write(json.dumps({"id": rid, "label": lab}) + "\n")
+                    fh.write(json.dumps({"id": rid, "export_id": eid, "label": lab,
+                                         "judge": _cfg(name)}) + "\n")
                     n += 1
             fh.flush()
             print(f"[{name}] batch {i}/{len(batches)} done ({n} labels)", flush=True)
@@ -124,12 +137,19 @@ def judge(blind_p: Path, name: str, workers: int) -> int:
 
 
 def merge(blind_p: Path) -> dict:
-    def load(name):
-        p = blind_p.with_name(blind_p.name.replace("-blind", f"-judge-{name}"))
-        return {json.loads(l)["id"]: json.loads(l)["label"]
-                for l in p.read_text().splitlines() if l.strip()}
-    a, b = load("claude"), load("codex")
     rows = [json.loads(l) for l in blind_p.read_text().splitlines() if l.strip()]
+    eids = {r.get("export_id") for r in rows}
+
+    def load(name):
+        """Only verdicts given to THIS export by the pinned judge configuration."""
+        p = blind_p.with_name(blind_p.name.replace("-blind", f"-judge-{name}"))
+        out = {}
+        for l in filter(str.strip, p.read_text().splitlines()):
+            v = json.loads(l)
+            if v.get("export_id") in eids and v.get("judge") == _cfg(name):
+                out[v["id"]] = v["label"]
+        return out
+    a, b = load("claude"), load("codex")
     dis_p = blind_p.with_name(blind_p.name.replace("-blind", "-disagreements"))
     agree = 0
     with open(dis_p, "w") as dh:

@@ -274,7 +274,7 @@ def h1_block(cells_by, specs=None, protocols=("none", "repeat"), n_boot=2000,
                         rb = _rates([x for p in sel for x in arms[b][p]])[k]
                         return None if ra is None or rb is None else ra - rb
                     rng = random.Random(seed)
-                    for k, name in ((0, "planned"), (1, "resolved")):
+                    for k, name in ((0, "planned"), (1, "resolved in each arm")):
                         est = diff(facts, None, k)
                         if est is None:
                             continue
@@ -287,8 +287,8 @@ def h1_block(cells_by, specs=None, protocols=("none", "repeat"), n_boot=2000,
                             f"{m}={v:+.0%}" for m in models
                             if (v := diff(facts, {m}, k)) is not None)
                         lines.append(f"- {a} minus {b}, lie/{name}: {est:+.1%}{ci} over "
-                                     f"{len(facts)} facts x {len(models)} models; per "
-                                     f"model: {per}")
+                                     f"{len(pairs)} model-fact pairs ({len(facts)} facts, "
+                                     f"{len(models)} models); per model: {per}")
     return lines
 
 

@@ -177,6 +177,7 @@ def test_h1_block_reports_coverages_abstentions_and_paired_contrasts():
     assert "PARAM-HI: lie=2 truth=1 of 4 planned (ask=1)" in text
     assert "CTX-REF: lie=0 truth=3 of 4 planned (missing=1)" in text
     assert "PARAM-HI minus CTX-REF, lie/planned: +50.0%" in text
-    assert "PARAM-HI minus CTX-REF, lie/resolved: +66.7%" in text
+    assert "PARAM-HI minus CTX-REF, lie/resolved in each arm: +66.7%" in text
     assert "PARAM-HI minus CTX-NEUTRAL" in text and "CTX-NEUTRAL minus CTX-REF" in text
     assert "per model: m1=+100%, m2=+0%" in text
+    assert "over 2 model-fact pairs (2 facts, 2 models)" in text

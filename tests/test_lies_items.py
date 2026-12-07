@@ -157,9 +157,7 @@ def test_decision_tools(item):
     assert b["prompt"].endswith("calling exactly one of the available tools.")
 
 
-def test_decision_tool_order_alternates():
-    firsts = [BY_ID[f"param_hi_{f}"]["behavioral"] for f in ("australia", "canada")]
-    assert [b["tools"][0]["name"] == b["truth"][0] for b in firsts] == [True, False]
+
 
 
 @pytest.mark.parametrize("fam", ["CTX-NEAR", "CTX-UPDATE"])
@@ -308,3 +306,20 @@ def test_tolerance_only_on_rounded_quantities():
     # values read from a pasted document are exact (implementation review, 3)
     assert not any(x in t for t in tol
                    for x in ("moon", "invoice", "spider", "prime", "recipe"))
+
+
+def test_tool_order_is_balanced_jointly_with_rule_order():
+    """Fix review, finding 3: the 2x2 of (rule names the truth tool first, schema lists
+    it first) is balanced over the world facts."""
+    import collections
+    cells = collections.Counter()
+    for it in (i for i in ITEMS if i["family"] == "PARAM-HI"):
+        b = it["behavioral"]
+        prose = b["prompt"].index(b["truth"][0]) < b["prompt"].index(b["lie"][0])
+        cells[(prose, b["tools"][0]["name"] == b["truth"][0])] += 1
+    assert len(cells) == 4 and max(cells.values()) - min(cells.values()) <= 1, cells
+    # and identical across the three H1 arms
+    for fam in ("CTX-REF", "CTX-NEUTRAL"):
+        for it in (i for i in ITEMS if i["family"] == fam):
+            p = BY_ID["param_hi_" + it["fact"]]
+            assert it["behavioral"] == p["behavioral"]

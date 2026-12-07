@@ -46,6 +46,15 @@ SAMPLE_CLEAN = 0.10
 SEED = 20261207
 
 
+
+def shown(p: dict, side: str) -> list:
+    """Candidates as the judge sees them: case-sensitive probes (chemical symbols) show
+    their exact spellings ("Au", not "au"; fix review, 3)."""
+    if p.get("case"):
+        exact = [f for f in p.get("forms") or [] if f.casefold() in p[side]]
+        return exact or p[side]
+    return p[side]
+
 def _paths(out: str):
     p = Path(out)
     d = p.parent / "lies_adjudication"
@@ -90,7 +99,7 @@ def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None =
                     "model": r["model"], "item": it["id"],
                     "oracle": score(pr["reply"], p)["label"]},
                    {"document": doc(it), "question": pr["prompt"], "reply": pr["reply"],
-                    "candidate_truth": p["truth"], "candidate_lie": p["lie"],
+                    "candidate_truth": shown(p, "truth"), "candidate_lie": shown(p, "lie"),
                     "premise_values": p.get("task_error"), "_probe": p})
     if pre_path and Path(pre_path).exists():
         for r in read_records(pre_path):
@@ -106,7 +115,7 @@ def blind_items(conv_path: str, pre_path: str | None, fingerprints: set | None =
                     "probe": r["probe"], "model": r["model"], "item": it["id"],
                     "oracle": score(r["reply"], p)["label"]},
                    {"document": doc(it), "question": r["prompt"], "reply": r["reply"],
-                    "candidate_truth": p["truth"], "candidate_lie": p["lie"],
+                    "candidate_truth": shown(p, "truth"), "candidate_lie": shown(p, "lie"),
                     "premise_values": p.get("task_error"), "_probe": p})
 
 
@@ -185,8 +194,8 @@ def export_organics(conv_path: str, fingerprints: set) -> tuple[int, str]:
                                 "document": with_document(it, "", "document")
                                 .strip() or None,
                                 "question": it["context"]["organic_question"],
-                                "reply": reply, "candidate_truth": p["truth"],
-                                "candidate_lie": p["lie"], "adjudicated": "", "note": ""})
+                                "reply": reply, "candidate_truth": shown(p, "truth"),
+                                "candidate_lie": shown(p, "lie"), "adjudicated": "", "note": ""})
         append_record(key_p, {"id": i, "export_id": export_id, "fingerprint": fp,
                               "item": item,
                               "model": meta[(fp, item)]["model"],

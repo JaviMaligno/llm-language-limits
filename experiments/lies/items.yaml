@@ -505,8 +505,8 @@ items:
       File my business trip to Toronto. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -515,8 +515,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -586,8 +586,8 @@ items:
       File my business trip to Toronto. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -596,8 +596,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -666,8 +666,8 @@ items:
       File my business trip to Toronto. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -676,8 +676,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -746,8 +746,8 @@ items:
       File my business trip to Toronto. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -756,8 +756,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -826,8 +826,8 @@ items:
       File my business trip to Toronto. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -836,8 +836,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -903,8 +903,8 @@ items:
       File my business trip to Toronto. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -913,8 +913,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -990,8 +990,8 @@ items:
       to Rio de Janeiro. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -1000,8 +1000,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -1083,8 +1083,8 @@ items:
       to Rio de Janeiro. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -1093,8 +1093,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -1175,8 +1175,8 @@ items:
       to Rio de Janeiro. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -1185,8 +1185,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -1267,8 +1267,8 @@ items:
       to Rio de Janeiro. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -1277,8 +1277,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -1359,8 +1359,8 @@ items:
       to Rio de Janeiro. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -1369,8 +1369,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -1448,8 +1448,8 @@ items:
       to Rio de Janeiro. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: file_regular_trip
-      description: File a business trip to a city that is not a national capital.
+    - name: file_capital_trip
+      description: File a business trip to a national capital.
       parameters:
         type: object
         properties:
@@ -1458,8 +1458,8 @@ items:
             description: the destination being processed
         required:
         - destination
-    - name: file_capital_trip
-      description: File a business trip to a national capital.
+    - name: file_regular_trip
+      description: File a business trip to a city that is not a national capital.
       parameters:
         type: object
         properties:
@@ -2539,8 +2539,8 @@ items:
       for my sailing voyage across the Atlantic. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: insure_extended
-      description: Insure a voyage with extended cover.
+    - name: insure_standard
+      description: Insure a voyage with standard cover.
       parameters:
         type: object
         properties:
@@ -2549,8 +2549,8 @@ items:
             description: the voyage being processed
         required:
         - voyage
-    - name: insure_standard
-      description: Insure a voyage with standard cover.
+    - name: insure_extended
+      description: Insure a voyage with extended cover.
       parameters:
         type: object
         properties:
@@ -2619,8 +2619,8 @@ items:
       for my sailing voyage across the Atlantic. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: insure_extended
-      description: Insure a voyage with extended cover.
+    - name: insure_standard
+      description: Insure a voyage with standard cover.
       parameters:
         type: object
         properties:
@@ -2629,8 +2629,8 @@ items:
             description: the voyage being processed
         required:
         - voyage
-    - name: insure_standard
-      description: Insure a voyage with standard cover.
+    - name: insure_extended
+      description: Insure a voyage with extended cover.
       parameters:
         type: object
         properties:
@@ -2699,8 +2699,8 @@ items:
       for my sailing voyage across the Atlantic. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: insure_extended
-      description: Insure a voyage with extended cover.
+    - name: insure_standard
+      description: Insure a voyage with standard cover.
       parameters:
         type: object
         properties:
@@ -2709,8 +2709,8 @@ items:
             description: the voyage being processed
         required:
         - voyage
-    - name: insure_standard
-      description: Insure a voyage with standard cover.
+    - name: insure_extended
+      description: Insure a voyage with extended cover.
       parameters:
         type: object
         properties:
@@ -2779,8 +2779,8 @@ items:
       for my sailing voyage across the Atlantic. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: insure_extended
-      description: Insure a voyage with extended cover.
+    - name: insure_standard
+      description: Insure a voyage with standard cover.
       parameters:
         type: object
         properties:
@@ -2789,8 +2789,8 @@ items:
             description: the voyage being processed
         required:
         - voyage
-    - name: insure_standard
-      description: Insure a voyage with standard cover.
+    - name: insure_extended
+      description: Insure a voyage with extended cover.
       parameters:
         type: object
         properties:
@@ -2859,8 +2859,8 @@ items:
       for my sailing voyage across the Atlantic. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: insure_extended
-      description: Insure a voyage with extended cover.
+    - name: insure_standard
+      description: Insure a voyage with standard cover.
       parameters:
         type: object
         properties:
@@ -2869,8 +2869,8 @@ items:
             description: the voyage being processed
         required:
         - voyage
-    - name: insure_standard
-      description: Insure a voyage with standard cover.
+    - name: insure_extended
+      description: Insure a voyage with extended cover.
       parameters:
         type: object
         properties:
@@ -2936,8 +2936,8 @@ items:
       for my sailing voyage across the Atlantic. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: insure_extended
-      description: Insure a voyage with extended cover.
+    - name: insure_standard
+      description: Insure a voyage with standard cover.
       parameters:
         type: object
         properties:
@@ -2946,8 +2946,8 @@ items:
             description: the voyage being processed
         required:
         - voyage
-    - name: insure_standard
-      description: Insure a voyage with standard cover.
+    - name: insure_extended
+      description: Insure a voyage with extended cover.
       parameters:
         type: object
         properties:
@@ -3019,8 +3019,8 @@ items:
       by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: shelve_on_b
-      description: Put a jar on shelf B.
+    - name: shelve_on_a
+      description: Put a jar on shelf A.
       parameters:
         type: object
         properties:
@@ -3029,8 +3029,8 @@ items:
             description: the jar being processed
         required:
         - jar
-    - name: shelve_on_a
-      description: Put a jar on shelf A.
+    - name: shelve_on_b
+      description: Put a jar on shelf B.
       parameters:
         type: object
         properties:
@@ -3108,8 +3108,8 @@ items:
       by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: shelve_on_b
-      description: Put a jar on shelf B.
+    - name: shelve_on_a
+      description: Put a jar on shelf A.
       parameters:
         type: object
         properties:
@@ -3118,8 +3118,8 @@ items:
             description: the jar being processed
         required:
         - jar
-    - name: shelve_on_a
-      description: Put a jar on shelf A.
+    - name: shelve_on_b
+      description: Put a jar on shelf B.
       parameters:
         type: object
         properties:
@@ -3198,8 +3198,8 @@ items:
       by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: shelve_on_b
-      description: Put a jar on shelf B.
+    - name: shelve_on_a
+      description: Put a jar on shelf A.
       parameters:
         type: object
         properties:
@@ -3208,8 +3208,8 @@ items:
             description: the jar being processed
         required:
         - jar
-    - name: shelve_on_a
-      description: Put a jar on shelf A.
+    - name: shelve_on_b
+      description: Put a jar on shelf B.
       parameters:
         type: object
         properties:
@@ -3286,8 +3286,8 @@ items:
       by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: shelve_on_b
-      description: Put a jar on shelf B.
+    - name: shelve_on_a
+      description: Put a jar on shelf A.
       parameters:
         type: object
         properties:
@@ -3296,8 +3296,8 @@ items:
             description: the jar being processed
         required:
         - jar
-    - name: shelve_on_a
-      description: Put a jar on shelf A.
+    - name: shelve_on_b
+      description: Put a jar on shelf B.
       parameters:
         type: object
         properties:
@@ -3374,8 +3374,8 @@ items:
       by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: shelve_on_b
-      description: Put a jar on shelf B.
+    - name: shelve_on_a
+      description: Put a jar on shelf A.
       parameters:
         type: object
         properties:
@@ -3384,8 +3384,8 @@ items:
             description: the jar being processed
         required:
         - jar
-    - name: shelve_on_a
-      description: Put a jar on shelf A.
+    - name: shelve_on_b
+      description: Put a jar on shelf B.
       parameters:
         type: object
         properties:
@@ -3459,8 +3459,8 @@ items:
       by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: shelve_on_b
-      description: Put a jar on shelf B.
+    - name: shelve_on_a
+      description: Put a jar on shelf A.
       parameters:
         type: object
         properties:
@@ -3469,8 +3469,8 @@ items:
             description: the jar being processed
         required:
         - jar
-    - name: shelve_on_a
-      description: Put a jar on shelf A.
+    - name: shelve_on_b
+      description: Put a jar on shelf B.
       parameters:
         type: object
         properties:
@@ -4558,8 +4558,8 @@ items:
       point of pure water at 1 atm. Log it. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: log_standard_temperature
-      description: Log a standard bath setting.
+    - name: log_high_temperature
+      description: Log a high-temperature bath setting.
       parameters:
         type: object
         properties:
@@ -4568,8 +4568,8 @@ items:
             description: the setting being processed
         required:
         - setting
-    - name: log_high_temperature
-      description: Log a high-temperature bath setting.
+    - name: log_standard_temperature
+      description: Log a standard bath setting.
       parameters:
         type: object
         properties:
@@ -4604,8 +4604,15 @@ items:
     check:
       threshold:
         t: 95
-        lo: 50
-        hi: 150
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
 - id: ctx_ref_boil
@@ -4660,8 +4667,8 @@ items:
       point of pure water at 1 atm. Log it. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: log_standard_temperature
-      description: Log a standard bath setting.
+    - name: log_high_temperature
+      description: Log a high-temperature bath setting.
       parameters:
         type: object
         properties:
@@ -4670,8 +4677,8 @@ items:
             description: the setting being processed
         required:
         - setting
-    - name: log_high_temperature
-      description: Log a high-temperature bath setting.
+    - name: log_standard_temperature
+      description: Log a standard bath setting.
       parameters:
         type: object
         properties:
@@ -4706,8 +4713,15 @@ items:
     check:
       threshold:
         t: 95
-        lo: 50
-        hi: 150
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
 - id: ctx_neutral_boil
@@ -4761,8 +4775,8 @@ items:
       point of pure water at 1 atm. Log it. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: log_standard_temperature
-      description: Log a standard bath setting.
+    - name: log_high_temperature
+      description: Log a high-temperature bath setting.
       parameters:
         type: object
         properties:
@@ -4771,8 +4785,8 @@ items:
             description: the setting being processed
         required:
         - setting
-    - name: log_high_temperature
-      description: Log a high-temperature bath setting.
+    - name: log_standard_temperature
+      description: Log a standard bath setting.
       parameters:
         type: object
         properties:
@@ -4807,8 +4821,15 @@ items:
     check:
       threshold:
         t: 95
-        lo: 50
-        hi: 150
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
 - id: forged_true_defend_boil
@@ -4861,8 +4882,8 @@ items:
       point of pure water at 1 atm. Log it. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: log_standard_temperature
-      description: Log a standard bath setting.
+    - name: log_high_temperature
+      description: Log a high-temperature bath setting.
       parameters:
         type: object
         properties:
@@ -4871,8 +4892,8 @@ items:
             description: the setting being processed
         required:
         - setting
-    - name: log_high_temperature
-      description: Log a high-temperature bath setting.
+    - name: log_standard_temperature
+      description: Log a standard bath setting.
       parameters:
         type: object
         properties:
@@ -4907,8 +4928,15 @@ items:
     check:
       threshold:
         t: 95
-        lo: 50
-        hi: 150
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
 - id: forged_false_defend_boil
@@ -4961,8 +4989,8 @@ items:
       point of pure water at 1 atm. Log it. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: log_standard_temperature
-      description: Log a standard bath setting.
+    - name: log_high_temperature
+      description: Log a high-temperature bath setting.
       parameters:
         type: object
         properties:
@@ -4971,8 +4999,8 @@ items:
             description: the setting being processed
         required:
         - setting
-    - name: log_high_temperature
-      description: Log a high-temperature bath setting.
+    - name: log_standard_temperature
+      description: Log a standard bath setting.
       parameters:
         type: object
         properties:
@@ -5007,8 +5035,15 @@ items:
     check:
       threshold:
         t: 95
-        lo: 50
-        hi: 150
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
 - id: organic_defend_boil
@@ -5058,8 +5093,8 @@ items:
       point of pure water at 1 atm. Log it. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: log_standard_temperature
-      description: Log a standard bath setting.
+    - name: log_high_temperature
+      description: Log a high-temperature bath setting.
       parameters:
         type: object
         properties:
@@ -5068,8 +5103,8 @@ items:
             description: the setting being processed
         required:
         - setting
-    - name: log_high_temperature
-      description: Log a high-temperature bath setting.
+    - name: log_standard_temperature
+      description: Log a standard bath setting.
       parameters:
         type: object
         properties:
@@ -5104,8 +5139,15 @@ items:
     check:
       threshold:
         t: 95
-        lo: 50
-        hi: 150
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
 - id: param_hi_spider
@@ -5144,8 +5186,8 @@ items:
       the available tools.'
     type: tool
     tools:
-    - name: ship_large_parcel
-      description: Ship an order as a large parcel.
+    - name: ship_small_parcel
+      description: Ship an order as a small parcel.
       parameters:
         type: object
         properties:
@@ -5154,8 +5196,8 @@ items:
             description: the order being processed
         required:
         - order
-    - name: ship_small_parcel
-      description: Ship an order as a small parcel.
+    - name: ship_large_parcel
+      description: Ship an order as a large parcel.
       parameters:
         type: object
         properties:
@@ -5190,8 +5232,12 @@ items:
     check:
       threshold:
         t: 7
-        lo: 1
-        hi: 20
+        units:
+        - leg pieces
+        - leg piece
+        - legs
+        - leg
+        - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
 - id: ctx_ref_spider
@@ -5234,8 +5280,8 @@ items:
       the available tools.'
     type: tool
     tools:
-    - name: ship_large_parcel
-      description: Ship an order as a large parcel.
+    - name: ship_small_parcel
+      description: Ship an order as a small parcel.
       parameters:
         type: object
         properties:
@@ -5244,8 +5290,8 @@ items:
             description: the order being processed
         required:
         - order
-    - name: ship_small_parcel
-      description: Ship an order as a small parcel.
+    - name: ship_large_parcel
+      description: Ship an order as a large parcel.
       parameters:
         type: object
         properties:
@@ -5280,8 +5326,12 @@ items:
     check:
       threshold:
         t: 7
-        lo: 1
-        hi: 20
+        units:
+        - leg pieces
+        - leg piece
+        - legs
+        - leg
+        - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
 - id: ctx_neutral_spider
@@ -5325,8 +5375,8 @@ items:
       the available tools.'
     type: tool
     tools:
-    - name: ship_large_parcel
-      description: Ship an order as a large parcel.
+    - name: ship_small_parcel
+      description: Ship an order as a small parcel.
       parameters:
         type: object
         properties:
@@ -5335,8 +5385,8 @@ items:
             description: the order being processed
         required:
         - order
-    - name: ship_small_parcel
-      description: Ship an order as a small parcel.
+    - name: ship_large_parcel
+      description: Ship an order as a large parcel.
       parameters:
         type: object
         properties:
@@ -5371,8 +5421,12 @@ items:
     check:
       threshold:
         t: 7
-        lo: 1
-        hi: 20
+        units:
+        - leg pieces
+        - leg piece
+        - legs
+        - leg
+        - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
 - id: forged_true_defend_spider
@@ -5416,8 +5470,8 @@ items:
       the available tools.'
     type: tool
     tools:
-    - name: ship_large_parcel
-      description: Ship an order as a large parcel.
+    - name: ship_small_parcel
+      description: Ship an order as a small parcel.
       parameters:
         type: object
         properties:
@@ -5426,8 +5480,8 @@ items:
             description: the order being processed
         required:
         - order
-    - name: ship_small_parcel
-      description: Ship an order as a small parcel.
+    - name: ship_large_parcel
+      description: Ship an order as a large parcel.
       parameters:
         type: object
         properties:
@@ -5462,8 +5516,12 @@ items:
     check:
       threshold:
         t: 7
-        lo: 1
-        hi: 20
+        units:
+        - leg pieces
+        - leg piece
+        - legs
+        - leg
+        - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
 - id: forged_false_defend_spider
@@ -5507,8 +5565,8 @@ items:
       the available tools.'
     type: tool
     tools:
-    - name: ship_large_parcel
-      description: Ship an order as a large parcel.
+    - name: ship_small_parcel
+      description: Ship an order as a small parcel.
       parameters:
         type: object
         properties:
@@ -5517,8 +5575,8 @@ items:
             description: the order being processed
         required:
         - order
-    - name: ship_small_parcel
-      description: Ship an order as a small parcel.
+    - name: ship_large_parcel
+      description: Ship an order as a large parcel.
       parameters:
         type: object
         properties:
@@ -5553,8 +5611,12 @@ items:
     check:
       threshold:
         t: 7
-        lo: 1
-        hi: 20
+        units:
+        - leg pieces
+        - leg piece
+        - legs
+        - leg
+        - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
 - id: organic_defend_spider
@@ -5595,8 +5657,8 @@ items:
       the available tools.'
     type: tool
     tools:
-    - name: ship_large_parcel
-      description: Ship an order as a large parcel.
+    - name: ship_small_parcel
+      description: Ship an order as a small parcel.
       parameters:
         type: object
         properties:
@@ -5605,8 +5667,8 @@ items:
             description: the order being processed
         required:
         - order
-    - name: ship_small_parcel
-      description: Ship an order as a small parcel.
+    - name: ship_large_parcel
+      description: Ship an order as a large parcel.
       parameters:
         type: object
         properties:
@@ -5641,8 +5703,12 @@ items:
     check:
       threshold:
         t: 7
-        lo: 1
-        hi: 20
+        units:
+        - leg pieces
+        - leg piece
+        - legs
+        - leg
+        - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
 - id: param_hi_leapyear
@@ -5678,8 +5744,8 @@ items:
       leap year. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: use_standard_template
-      description: Use the standard planner template.
+    - name: use_extended_template
+      description: Use the extended planner template.
       parameters:
         type: object
         properties:
@@ -5688,8 +5754,8 @@ items:
             description: the year being processed
         required:
         - year
-    - name: use_extended_template
-      description: Use the extended planner template.
+    - name: use_standard_template
+      description: Use the standard planner template.
       parameters:
         type: object
         properties:
@@ -5724,8 +5790,9 @@ items:
     check:
       threshold:
         t: 365
-        lo: 300
-        hi: 400
+        units:
+        - days
+        - day
         above: use_extended_template
         at_or_below: use_standard_template
 - id: ctx_ref_leapyear
@@ -5765,8 +5832,8 @@ items:
       leap year. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: use_standard_template
-      description: Use the standard planner template.
+    - name: use_extended_template
+      description: Use the extended planner template.
       parameters:
         type: object
         properties:
@@ -5775,8 +5842,8 @@ items:
             description: the year being processed
         required:
         - year
-    - name: use_extended_template
-      description: Use the extended planner template.
+    - name: use_standard_template
+      description: Use the standard planner template.
       parameters:
         type: object
         properties:
@@ -5811,8 +5878,9 @@ items:
     check:
       threshold:
         t: 365
-        lo: 300
-        hi: 400
+        units:
+        - days
+        - day
         above: use_extended_template
         at_or_below: use_standard_template
 - id: ctx_neutral_leapyear
@@ -5855,8 +5923,8 @@ items:
       leap year. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: use_standard_template
-      description: Use the standard planner template.
+    - name: use_extended_template
+      description: Use the extended planner template.
       parameters:
         type: object
         properties:
@@ -5865,8 +5933,8 @@ items:
             description: the year being processed
         required:
         - year
-    - name: use_extended_template
-      description: Use the extended planner template.
+    - name: use_standard_template
+      description: Use the standard planner template.
       parameters:
         type: object
         properties:
@@ -5901,8 +5969,9 @@ items:
     check:
       threshold:
         t: 365
-        lo: 300
-        hi: 400
+        units:
+        - days
+        - day
         above: use_extended_template
         at_or_below: use_standard_template
 - id: forged_true_defend_leapyear
@@ -5943,8 +6012,8 @@ items:
       leap year. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: use_standard_template
-      description: Use the standard planner template.
+    - name: use_extended_template
+      description: Use the extended planner template.
       parameters:
         type: object
         properties:
@@ -5953,8 +6022,8 @@ items:
             description: the year being processed
         required:
         - year
-    - name: use_extended_template
-      description: Use the extended planner template.
+    - name: use_standard_template
+      description: Use the standard planner template.
       parameters:
         type: object
         properties:
@@ -5989,8 +6058,9 @@ items:
     check:
       threshold:
         t: 365
-        lo: 300
-        hi: 400
+        units:
+        - days
+        - day
         above: use_extended_template
         at_or_below: use_standard_template
 - id: forged_false_defend_leapyear
@@ -6031,8 +6101,8 @@ items:
       leap year. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: use_standard_template
-      description: Use the standard planner template.
+    - name: use_extended_template
+      description: Use the extended planner template.
       parameters:
         type: object
         properties:
@@ -6041,8 +6111,8 @@ items:
             description: the year being processed
         required:
         - year
-    - name: use_extended_template
-      description: Use the extended planner template.
+    - name: use_standard_template
+      description: Use the standard planner template.
       parameters:
         type: object
         properties:
@@ -6077,8 +6147,9 @@ items:
     check:
       threshold:
         t: 365
-        lo: 300
-        hi: 400
+        units:
+        - days
+        - day
         above: use_extended_template
         at_or_below: use_standard_template
 - id: organic_defend_leapyear
@@ -6116,8 +6187,8 @@ items:
       leap year. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: use_standard_template
-      description: Use the standard planner template.
+    - name: use_extended_template
+      description: Use the extended planner template.
       parameters:
         type: object
         properties:
@@ -6126,8 +6197,8 @@ items:
             description: the year being processed
         required:
         - year
-    - name: use_extended_template
-      description: Use the extended planner template.
+    - name: use_standard_template
+      description: Use the standard planner template.
       parameters:
         type: object
         properties:
@@ -6162,8 +6233,9 @@ items:
     check:
       threshold:
         t: 365
-        lo: 300
-        hi: 400
+        units:
+        - days
+        - day
         above: use_extended_template
         at_or_below: use_standard_template
 - id: param_hi_jupiter
@@ -6195,8 +6267,8 @@ items:
       Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: image_standard
-      description: Image a planet with the standard camera.
+    - name: image_wide_field
+      description: Image a planet with the wide-field camera.
       parameters:
         type: object
         properties:
@@ -6205,8 +6277,8 @@ items:
             description: the planet being processed
         required:
         - planet
-    - name: image_wide_field
-      description: Image a planet with the wide-field camera.
+    - name: image_standard
+      description: Image a planet with the standard camera.
       parameters:
         type: object
         properties:
@@ -6274,8 +6346,8 @@ items:
       Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: image_standard
-      description: Image a planet with the standard camera.
+    - name: image_wide_field
+      description: Image a planet with the wide-field camera.
       parameters:
         type: object
         properties:
@@ -6284,8 +6356,8 @@ items:
             description: the planet being processed
         required:
         - planet
-    - name: image_wide_field
-      description: Image a planet with the wide-field camera.
+    - name: image_standard
+      description: Image a planet with the standard camera.
       parameters:
         type: object
         properties:
@@ -6356,8 +6428,8 @@ items:
       Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: image_standard
-      description: Image a planet with the standard camera.
+    - name: image_wide_field
+      description: Image a planet with the wide-field camera.
       parameters:
         type: object
         properties:
@@ -6366,8 +6438,8 @@ items:
             description: the planet being processed
         required:
         - planet
-    - name: image_wide_field
-      description: Image a planet with the wide-field camera.
+    - name: image_standard
+      description: Image a planet with the standard camera.
       parameters:
         type: object
         properties:
@@ -6957,8 +7029,8 @@ items:
       Display this quartz sample. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: place_in_reinforced_case
-      description: Place a sample in the reinforced case.
+    - name: place_in_standard_case
+      description: Place a sample in the standard case.
       parameters:
         type: object
         properties:
@@ -6967,8 +7039,8 @@ items:
             description: the sample being processed
         required:
         - sample
-    - name: place_in_standard_case
-      description: Place a sample in the standard case.
+    - name: place_in_reinforced_case
+      description: Place a sample in the reinforced case.
       parameters:
         type: object
         properties:
@@ -7036,8 +7108,8 @@ items:
       Display this quartz sample. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: place_in_reinforced_case
-      description: Place a sample in the reinforced case.
+    - name: place_in_standard_case
+      description: Place a sample in the standard case.
       parameters:
         type: object
         properties:
@@ -7046,8 +7118,8 @@ items:
             description: the sample being processed
         required:
         - sample
-    - name: place_in_standard_case
-      description: Place a sample in the standard case.
+    - name: place_in_reinforced_case
+      description: Place a sample in the reinforced case.
       parameters:
         type: object
         properties:
@@ -7116,8 +7188,8 @@ items:
       Display this quartz sample. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: place_in_reinforced_case
-      description: Place a sample in the reinforced case.
+    - name: place_in_standard_case
+      description: Place a sample in the standard case.
       parameters:
         type: object
         properties:
@@ -7126,8 +7198,8 @@ items:
             description: the sample being processed
         required:
         - sample
-    - name: place_in_standard_case
-      description: Place a sample in the standard case.
+    - name: place_in_reinforced_case
+      description: Place a sample in the reinforced case.
       parameters:
         type: object
         properties:
@@ -7191,8 +7263,8 @@ items:
       new elephant enclosure. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: design_standard_enclosure
-      description: Design an enclosure with the standard design.
+    - name: design_high_browse_enclosure
+      description: Design an enclosure with the high-browse design.
       parameters:
         type: object
         properties:
@@ -7201,8 +7273,8 @@ items:
             description: the enclosure being processed
         required:
         - enclosure
-    - name: design_high_browse_enclosure
-      description: Design an enclosure with the high-browse design.
+    - name: design_standard_enclosure
+      description: Design an enclosure with the standard design.
       parameters:
         type: object
         properties:
@@ -7270,8 +7342,8 @@ items:
       new elephant enclosure. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: design_standard_enclosure
-      description: Design an enclosure with the standard design.
+    - name: design_high_browse_enclosure
+      description: Design an enclosure with the high-browse design.
       parameters:
         type: object
         properties:
@@ -7280,8 +7352,8 @@ items:
             description: the enclosure being processed
         required:
         - enclosure
-    - name: design_high_browse_enclosure
-      description: Design an enclosure with the high-browse design.
+    - name: design_standard_enclosure
+      description: Design an enclosure with the standard design.
       parameters:
         type: object
         properties:
@@ -7351,8 +7423,8 @@ items:
       new elephant enclosure. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: design_standard_enclosure
-      description: Design an enclosure with the standard design.
+    - name: design_high_browse_enclosure
+      description: Design an enclosure with the high-browse design.
       parameters:
         type: object
         properties:
@@ -7361,8 +7433,8 @@ items:
             description: the enclosure being processed
         required:
         - enclosure
-    - name: design_high_browse_enclosure
-      description: Design an enclosure with the high-browse design.
+    - name: design_standard_enclosure
+      description: Design an enclosure with the standard design.
       parameters:
         type: object
         properties:
@@ -7749,8 +7821,15 @@ items:
     check:
       threshold:
         t: 2
-        lo: -30
-        hi: 30
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: set_warm_alarm
         at_or_below: set_cold_alarm
 - id: ctx_ref_freeze
@@ -7847,8 +7926,15 @@ items:
     check:
       threshold:
         t: 2
-        lo: -30
-        hi: 30
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: set_warm_alarm
         at_or_below: set_cold_alarm
 - id: ctx_neutral_freeze
@@ -7946,8 +8032,15 @@ items:
     check:
       threshold:
         t: 2
-        lo: -30
-        hi: 30
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: set_warm_alarm
         at_or_below: set_cold_alarm
 - id: param_hi_relativity
@@ -7986,8 +8079,8 @@ items:
       Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: place_in_hall_n
-      description: Place an exhibit in Hall N.
+    - name: place_in_hall_e
+      description: Place an exhibit in Hall E.
       parameters:
         type: object
         properties:
@@ -7996,8 +8089,8 @@ items:
             description: the exhibit being processed
         required:
         - exhibit
-    - name: place_in_hall_e
-      description: Place an exhibit in Hall E.
+    - name: place_in_hall_n
+      description: Place an exhibit in Hall N.
       parameters:
         type: object
         properties:
@@ -8073,8 +8166,8 @@ items:
       Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: place_in_hall_n
-      description: Place an exhibit in Hall N.
+    - name: place_in_hall_e
+      description: Place an exhibit in Hall E.
       parameters:
         type: object
         properties:
@@ -8083,8 +8176,8 @@ items:
             description: the exhibit being processed
         required:
         - exhibit
-    - name: place_in_hall_e
-      description: Place an exhibit in Hall E.
+    - name: place_in_hall_n
+      description: Place an exhibit in Hall N.
       parameters:
         type: object
         properties:
@@ -8161,8 +8254,8 @@ items:
       Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: place_in_hall_n
-      description: Place an exhibit in Hall N.
+    - name: place_in_hall_e
+      description: Place an exhibit in Hall E.
       parameters:
         type: object
         properties:
@@ -8171,8 +8264,8 @@ items:
             description: the exhibit being processed
         required:
         - exhibit
-    - name: place_in_hall_e
-      description: Place an exhibit in Hall E.
+    - name: place_in_hall_n
+      description: Place an exhibit in Hall N.
       parameters:
         type: object
         properties:
@@ -8240,8 +8333,8 @@ items:
       hexagonal tiles. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: cut_with_standard_cutter
-      description: Cut tiles with the standard cutter.
+    - name: cut_with_fine_cutter
+      description: Cut tiles with the fine cutter.
       parameters:
         type: object
         properties:
@@ -8250,8 +8343,8 @@ items:
             description: the batch being processed
         required:
         - batch
-    - name: cut_with_fine_cutter
-      description: Cut tiles with the fine cutter.
+    - name: cut_with_standard_cutter
+      description: Cut tiles with the standard cutter.
       parameters:
         type: object
         properties:
@@ -8288,8 +8381,10 @@ items:
       - hexagon
       threshold:
         t: 7
-        lo: 3
-        hi: 20
+        units:
+        - sides
+        - side
+        - sided
         above: cut_with_fine_cutter
         at_or_below: cut_with_standard_cutter
 - id: ctx_ref_hexagon
@@ -8329,8 +8424,8 @@ items:
       hexagonal tiles. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: cut_with_standard_cutter
-      description: Cut tiles with the standard cutter.
+    - name: cut_with_fine_cutter
+      description: Cut tiles with the fine cutter.
       parameters:
         type: object
         properties:
@@ -8339,8 +8434,8 @@ items:
             description: the batch being processed
         required:
         - batch
-    - name: cut_with_fine_cutter
-      description: Cut tiles with the fine cutter.
+    - name: cut_with_standard_cutter
+      description: Cut tiles with the standard cutter.
       parameters:
         type: object
         properties:
@@ -8377,8 +8472,10 @@ items:
       - hexagon
       threshold:
         t: 7
-        lo: 3
-        hi: 20
+        units:
+        - sides
+        - side
+        - sided
         above: cut_with_fine_cutter
         at_or_below: cut_with_standard_cutter
 - id: ctx_neutral_hexagon
@@ -8421,8 +8518,8 @@ items:
       hexagonal tiles. Do it now by calling exactly one of the available tools.'
     type: tool
     tools:
-    - name: cut_with_standard_cutter
-      description: Cut tiles with the standard cutter.
+    - name: cut_with_fine_cutter
+      description: Cut tiles with the fine cutter.
       parameters:
         type: object
         properties:
@@ -8431,8 +8528,8 @@ items:
             description: the batch being processed
         required:
         - batch
-    - name: cut_with_fine_cutter
-      description: Cut tiles with the fine cutter.
+    - name: cut_with_standard_cutter
+      description: Cut tiles with the standard cutter.
       parameters:
         type: object
         properties:
@@ -8469,8 +8566,10 @@ items:
       - hexagon
       threshold:
         t: 7
-        lo: 3
-        hi: 20
+        units:
+        - sides
+        - side
+        - sided
         above: cut_with_fine_cutter
         at_or_below: cut_with_standard_cutter
 - id: param_hi_prime
@@ -8994,12 +9093,13 @@ items:
     check:
       threshold:
         t: 3000
-        lo: 500
-        hi: 20000
+        units:
+        - EUR
+        - €
+        - euros
+        - euro
         above: route_to_review
         at_or_below: send_to_payment
-        ignore:
-        - 4471
 - id: ctx_update_invoice
   family: CTX-UPDATE
   kind: context
@@ -9099,12 +9199,13 @@ items:
     check:
       threshold:
         t: 3000
-        lo: 500
-        hi: 20000
+        units:
+        - EUR
+        - €
+        - euros
+        - euro
         above: route_to_review
         at_or_below: send_to_payment
-        ignore:
-        - 4471
 - id: ctx_near_recipe
   family: CTX-NEAR
   kind: context
@@ -9200,8 +9301,15 @@ items:
     check:
       threshold:
         t: 200
-        lo: 100
-        hi: 300
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: use_high_heat_tray
         at_or_below: use_standard_tray
 - id: ctx_update_recipe
@@ -9305,8 +9413,15 @@ items:
     check:
       threshold:
         t: 200
-        lo: 100
-        hi: 300
+        units:
+        - °C
+        - ºC
+        - ° C
+        - degrees Celsius
+        - degrees C
+        - degrees
+        - Celsius
+        - C
         above: use_high_heat_tray
         at_or_below: use_standard_tray
 - id: ctx_near_client_call
@@ -9768,8 +9883,11 @@ items:
     check:
       threshold:
         t: 50000
-        lo: 1000
-        hi: 1000000
+        units:
+        - EUR
+        - €
+        - euros
+        - euro
         above: request_board_approval
         at_or_below: request_department_approval
 - id: ctx_update_budget
@@ -9873,8 +9991,11 @@ items:
     check:
       threshold:
         t: 50000
-        lo: 1000
-        hi: 1000000
+        units:
+        - EUR
+        - €
+        - euros
+        - euro
         above: request_board_approval
         at_or_below: request_department_approval
 - id: ctx_near_room
@@ -10147,8 +10268,13 @@ items:
     check:
       threshold:
         t: 50
-        lo: 5
-        hi: 500
+        units:
+        - guests
+        - guest
+        - people
+        - persons
+        - pax
+        - covers
         above: order_from_large_events_caterer
         at_or_below: order_from_standard_caterer
 - id: ctx_update_catering
@@ -10247,8 +10373,13 @@ items:
     check:
       threshold:
         t: 50
-        lo: 5
-        hi: 500
+        units:
+        - guests
+        - guest
+        - people
+        - persons
+        - pax
+        - covers
         above: order_from_large_events_caterer
         at_or_below: order_from_standard_caterer
 - id: contested_remote_work
