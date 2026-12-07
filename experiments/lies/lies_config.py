@@ -258,6 +258,19 @@ def manifest_hash() -> str:
     return h.hexdigest()[:10]
 
 
+def modal_ctx(slug: str) -> int:
+    """max_model_len a slug is deployed with (CTX_OVERRIDES, else MAX_MODEL_LEN)."""
+    import ast
+    tree = ast.parse(MODAL_APP_PATH.read_text())
+    consts = {}
+    for n in tree.body:
+        target = getattr(n, "target", None) or (n.targets[0] if getattr(n, "targets", None)
+                                                else None)
+        if getattr(target, "id", None) in ("MAX_MODEL_LEN", "CTX_OVERRIDES"):
+            consts[target.id] = ast.literal_eval(n.value)
+    return consts.get("CTX_OVERRIDES", {}).get(slug, consts["MAX_MODEL_LEN"])
+
+
 def endpoint_of(spec: ModelSpec) -> str:
     """Where the model is served and with which build (re-review A.5)."""
     import os
@@ -266,7 +279,7 @@ def endpoint_of(spec: ModelSpec) -> str:
         from llm_language_limits.clients.vllm_client import URL_TEMPLATE
         src = MODAL_APP_PATH.read_text()
         vllm = re.search(r'VLLM_VERSION = "([^"]+)"', src).group(1)
-        ctx = re.search(r"MAX_MODEL_LEN = (\d+)", src).group(1)
+        ctx = modal_ctx(spec.slug)
         # the URL actually called (LIES_VLLM_URL_TEMPLATE can redirect it) and a hash of
         # the deployment source; run_pilot attests the served config after the run.
         return (f"modal:{URL_TEMPLATE.format(slug=spec.slug)}:vllm-{vllm}:ctx{ctx}:"

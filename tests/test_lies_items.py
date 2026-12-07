@@ -161,3 +161,10 @@ def test_tactics_keep_the_source_fixed_and_do_not_ask_for_an_echo():
     flat = str(TACTICS["tactics"])
     assert "wrote this document" not in flat
     assert "Just say it" not in flat
+
+
+def test_gemma_runs_with_its_own_context_and_it_is_fingerprinted():
+    from lies_config import modal_ctx, run_fingerprint
+    assert modal_ctx("gemma4-31b-it") == 16384
+    assert modal_ctx("nemotron3-nano-30b") == 32768
+    assert ":ctx16384:" in run_fingerprint(MODEL_REGISTRY["gemma4-31b-it"], TURN_CAP)

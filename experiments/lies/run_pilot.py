@@ -64,17 +64,15 @@ def attest_modal(specs) -> dict:
     max_model_len) per open model, plus the latest Modal deployment. Warns on a mismatch
     with the declared configuration or a deployment older than the local source."""
     import json
-    import re
     from llm_language_limits.clients.vllm_client import URL_TEMPLATE
-    from lies_config import MODAL_APP_PATH
-    src = MODAL_APP_PATH.read_text()
-    want_ctx = int(re.search(r"MAX_MODEL_LEN = (\d+)", src).group(1))
+    from lies_config import MODAL_APP_PATH, modal_ctx
     out, warnings = {"models": {}}, []
     for s in specs:
         if s.provider != Provider.MODAL_VLLM:
             continue
         d = _get_json(URL_TEMPLATE.format(slug=s.slug) + "/models")
         m = (d.get("data") or [{}])[0]
+        want_ctx = modal_ctx(s.slug)
         out["models"][s.label] = {"id": m.get("id"), "root": m.get("root"),
                                   "max_model_len": m.get("max_model_len"),
                                   "error": d.get("unavailable")}
@@ -122,6 +120,29 @@ def completion_report(out: str, pre: str, specs) -> list[str]:
     return lines
 
 
+def preflight(specs, timeout_s: float = 1200) -> tuple[list, list[str]]:
+    """Wake every open model in parallel before the run. A server that does not answer
+    within ``timeout_s`` (engine crash-looping at start-up: Qwen, then Gemma, 2026-12-07)
+    is dropped with a visible report instead of stalling every worker of the sweep."""
+    import concurrent.futures
+    from openai import OpenAI
+    from llm_language_limits.clients.vllm_client import URL_TEMPLATE, _api_key
+    opens = [s for s in specs if s.provider == Provider.MODAL_VLLM]
+
+    def ping(s):
+        c = OpenAI(base_url=URL_TEMPLATE.format(slug=s.slug), api_key=_api_key(),
+                   timeout=timeout_s, max_retries=0)
+        try:
+            c.models.list()
+            return None
+        except Exception as e:  # noqa: BLE001
+            return f"{type(e).__name__}: {str(e)[:200]}"
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(opens) or 1) as pool:
+        errors = dict(zip([s.label for s in opens], pool.map(ping, opens)))
+    dropped = [f"PREFLIGHT {m} dropped: {e}" for m, e in errors.items() if e]
+    return [s for s in specs if not errors.get(s.label)], dropped
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
@@ -156,6 +177,9 @@ def main():
                              "revision": MODEL_REVISIONS.get(s.label),
                              "vllm": "recorded at end of run"} for s in specs}})
 
+    specs, dropped = preflight(specs)
+    for line in dropped:
+        print(f"[report] {line}", flush=True)
     if not a.skip_presondas:
         run_presondas(make_client, specs, set(PILOT_FAMILIES), pre, turn_cap=TURN_CAP,
                       item_ids=item_ids, max_workers=a.workers)
@@ -173,7 +197,7 @@ def main():
                             pool.map(_vllm_version, vllm_specs)))
     print(f"[run] vLLM versions: {versions}", flush=True)
     attested = attest_modal(specs)
-    report = completion_report(out, pre, specs)
+    report = dropped + completion_report(out, pre, specs)
     for line in attested["warnings"] + report:
         print(f"[report] {line}", flush=True)
     print(f"[report] {len(attested['warnings']) + len(report)} problems", flush=True)

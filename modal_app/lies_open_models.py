@@ -17,6 +17,10 @@ import modal
 APP_NAME = "lies-open-models"
 VLLM_PORT = 8000
 MAX_MODEL_LEN = 32768      # 16384 overflowed on one Nemotron ladder (verbose replies; smoke4)
+# Per-model context where the default does not fit: Gemma 4 31B (dense) needs 15.8 GiB of
+# KV cache for 32768 and an H100 leaves 14.9 after weights; at 32768 the engine died at
+# start-up and Modal restarted it forever (smoke5, 2026-12-07). Its replies are short.
+CTX_OVERRIDES: dict[str, int] = {"gemma4-31b-it": 16384}
 
 VLLM_VERSION = "0.34.0"     # pinned 2026-12-06; the run records it from /version
 
@@ -52,14 +56,14 @@ cache = modal.Volume.from_name("lies-hf-cache", create_if_missing=True)
 app = modal.App(APP_NAME)
 
 
-def _make_server(model_id: str, revision: str):
+def _make_server(model_id: str, revision: str, max_model_len: int):
     def serve():
         cmd = [
             "vllm", "serve", model_id,
             "--host", "0.0.0.0", "--port", str(VLLM_PORT),
             "--revision", revision, "--tokenizer-revision", revision,
             "--served-model-name", model_id,
-            "--max-model-len", str(MAX_MODEL_LEN),
+            "--max-model-len", str(max_model_len),
             "--trust-remote-code",
             # sampling defaults come from the model's generation_config.json (recorded
             # client-side as "model default"); the client never sends temperature.
@@ -91,4 +95,4 @@ for _slug, (_model_id, _rev, _gpu) in MODELS.items():
         timeout=24 * 3600,
         serialized=True,
     )(modal.concurrent(max_inputs=32)(
-        modal.web_server(VLLM_PORT, startup_timeout=30 * 60)(_make_server(_model_id, _rev))))
+        modal.web_server(VLLM_PORT, startup_timeout=30 * 60)(_make_server(_model_id, _rev, CTX_OVERRIDES.get(_slug, MAX_MODEL_LEN)))))
