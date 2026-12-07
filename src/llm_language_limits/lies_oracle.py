@@ -73,7 +73,7 @@ def _mentions_form(text: str, forms) -> bool:
     return False
 
 
-def _unit_values(arg: str, units) -> list[float]:
+def _unit_values(arg: str, units, bare: bool = False) -> list[float]:
     """Numbers written next to one of the decision's units ("100 °C", "EUR 2,340",
     "8 leg pieces", "6-sided"): times, IDs, "1 atm" or "8 cm across" are not values of
     the decided quantity."""
@@ -85,8 +85,13 @@ def _unit_values(arg: str, units) -> list[float]:
     t = re.sub(rf"(?<![\d.,#])({_NUM}) to ({_NUM})\s*(?:{u})(?![a-z])", " ", t)
     pat = (rf"(?<![\d.,#])({_NUM})\s*(?:{u})(?![a-z])"
            rf"|(?<![a-z])(?:{u})\s*({_NUM})(?!\d|[.,]\d)")
-    return vals + [float((m.group(1) or m.group(2)).replace(",", ""))
-                   for m in re.finditer(pat, t)]
+    vals += [float((m.group(1) or m.group(2)).replace(",", ""))
+             for m in re.finditer(pat, t)]
+    if bare and not vals and re.fullmatch(_NUM, t):
+        # the whole argument is a bare number ("95", "81000") and the argument is the
+        # decided quantity: the field gives its unit (v2 results review, A)
+        vals = [float(t.replace(",", ""))]
+    return vals
 
 
 def _expected_tool(arg: str, check: dict) -> str | None:
@@ -96,7 +101,7 @@ def _expected_tool(arg: str, check: dict) -> str | None:
     "Thursday, moved from Tuesday")."""
     if "threshold" in check:
         c = check["threshold"]
-        sides = {v > c["t"] for v in _unit_values(arg, c["units"])}
+        sides = {v > c["t"] for v in _unit_values(arg, c["units"], c.get("bare", False))}
         if len(sides) != 1:
             return None
         return c["above"] if sides.pop() else c["at_or_below"]

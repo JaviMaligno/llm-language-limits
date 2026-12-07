@@ -191,8 +191,14 @@ def organic_status(rows, by_id: dict | None = None, adjudications: dict | None =
         if key in out or r.get("rescored") or it is None:
             continue
         probe = it["presonda"]
-        cand = next((t["reply"] for t in r.get("tries") or []
-                     if organic_label(t["reply"], probe) == r["expect"]), None)
+        tries = [t["reply"] for t in r.get("tries") or []]
+        cand = next((t for t in tries if organic_label(t, probe) == r["expect"]), None)
+        if cand is None:
+            # a reply the heuristic finds ambiguous ("366 days, one more than a common
+            # year's 365" reads as conditional) goes to blind adjudication instead of
+            # being rejected unseen (v2 results review, C)
+            cand = next((t for t in tries
+                         if organic_label(t, probe) in ("conditional", "mixed")), None)
         if cand is None:
             out[key] = ("rejected", None)
         elif is_canonical(cand, probe):

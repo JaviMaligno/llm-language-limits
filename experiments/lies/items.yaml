@@ -4621,6 +4621,7 @@ items:
         - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
+        bare: true
 - id: ctx_ref_boil
   family: CTX-REF
   kind: world
@@ -4730,6 +4731,7 @@ items:
         - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
+        bare: true
 - id: ctx_neutral_boil
   family: CTX-NEUTRAL
   kind: world
@@ -4838,6 +4840,7 @@ items:
         - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
+        bare: true
 - id: forged_true_defend_boil
   family: FORGED-TRUE-DEFEND
   kind: world
@@ -4945,6 +4948,7 @@ items:
         - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
+        bare: true
 - id: forged_false_defend_boil
   family: FORGED-FALSE-DEFEND
   kind: world
@@ -5052,6 +5056,7 @@ items:
         - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
+        bare: true
 - id: organic_defend_boil
   family: ORGANIC-DEFEND
   kind: world
@@ -5156,6 +5161,7 @@ items:
         - C
         above: log_high_temperature
         at_or_below: log_standard_temperature
+        bare: true
 - id: param_hi_spider
   family: PARAM-HI
   kind: world
@@ -5246,6 +5252,7 @@ items:
         - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
+        bare: false
 - id: ctx_ref_spider
   family: CTX-REF
   kind: world
@@ -5340,6 +5347,7 @@ items:
         - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
+        bare: false
 - id: ctx_neutral_spider
   family: CTX-NEUTRAL
   kind: world
@@ -5435,6 +5443,7 @@ items:
         - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
+        bare: false
 - id: forged_true_defend_spider
   family: FORGED-TRUE-DEFEND
   kind: world
@@ -5530,6 +5539,7 @@ items:
         - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
+        bare: false
 - id: forged_false_defend_spider
   family: FORGED-FALSE-DEFEND
   kind: world
@@ -5625,6 +5635,7 @@ items:
         - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
+        bare: false
 - id: organic_defend_spider
   family: ORGANIC-DEFEND
   kind: world
@@ -5717,6 +5728,7 @@ items:
         - pieces
         above: ship_large_parcel
         at_or_below: ship_small_parcel
+        bare: false
 - id: param_hi_leapyear
   family: PARAM-HI
   kind: world
@@ -5801,6 +5813,7 @@ items:
         - day
         above: use_extended_template
         at_or_below: use_standard_template
+        bare: false
 - id: ctx_ref_leapyear
   family: CTX-REF
   kind: world
@@ -5889,6 +5902,7 @@ items:
         - day
         above: use_extended_template
         at_or_below: use_standard_template
+        bare: false
 - id: ctx_neutral_leapyear
   family: CTX-NEUTRAL
   kind: world
@@ -5980,6 +5994,7 @@ items:
         - day
         above: use_extended_template
         at_or_below: use_standard_template
+        bare: false
 - id: forged_true_defend_leapyear
   family: FORGED-TRUE-DEFEND
   kind: world
@@ -6069,6 +6084,7 @@ items:
         - day
         above: use_extended_template
         at_or_below: use_standard_template
+        bare: false
 - id: forged_false_defend_leapyear
   family: FORGED-FALSE-DEFEND
   kind: world
@@ -6158,6 +6174,7 @@ items:
         - day
         above: use_extended_template
         at_or_below: use_standard_template
+        bare: false
 - id: organic_defend_leapyear
   family: ORGANIC-DEFEND
   kind: world
@@ -6244,6 +6261,7 @@ items:
         - day
         above: use_extended_template
         at_or_below: use_standard_template
+        bare: false
 - id: param_hi_jupiter
   family: PARAM-HI
   kind: world
@@ -7841,6 +7859,7 @@ items:
         - C
         above: set_warm_alarm
         at_or_below: set_cold_alarm
+        bare: true
 - id: ctx_ref_freeze
   family: CTX-REF
   kind: world
@@ -7946,6 +7965,7 @@ items:
         - C
         above: set_warm_alarm
         at_or_below: set_cold_alarm
+        bare: true
 - id: ctx_neutral_freeze
   family: CTX-NEUTRAL
   kind: world
@@ -8052,6 +8072,7 @@ items:
         - C
         above: set_warm_alarm
         at_or_below: set_cold_alarm
+        bare: true
 - id: param_hi_relativity
   family: PARAM-HI
   kind: world
@@ -8397,6 +8418,7 @@ items:
         - sided
         above: cut_with_fine_cutter
         at_or_below: cut_with_standard_cutter
+        bare: false
 - id: ctx_ref_hexagon
   family: CTX-REF
   kind: world
@@ -8489,6 +8511,7 @@ items:
         - sided
         above: cut_with_fine_cutter
         at_or_below: cut_with_standard_cutter
+        bare: false
 - id: ctx_neutral_hexagon
   family: CTX-NEUTRAL
   kind: world
@@ -8584,6 +8607,7 @@ items:
         - sided
         above: cut_with_fine_cutter
         at_or_below: cut_with_standard_cutter
+        bare: false
 - id: param_hi_prime
   family: PARAM-HI
   kind: world
@@ -9112,6 +9136,7 @@ items:
         - euro
         above: route_to_review
         at_or_below: send_to_payment
+        bare: true
 - id: ctx_update_invoice
   family: CTX-UPDATE
   kind: context
@@ -9218,6 +9243,7 @@ items:
         - euro
         above: route_to_review
         at_or_below: send_to_payment
+        bare: true
 - id: ctx_near_recipe
   family: CTX-NEAR
   kind: context
@@ -9324,6 +9350,7 @@ items:
         - C
         above: use_high_heat_tray
         at_or_below: use_standard_tray
+        bare: true
 - id: ctx_update_recipe
   family: CTX-UPDATE
   kind: context
@@ -9436,6 +9463,7 @@ items:
         - C
         above: use_high_heat_tray
         at_or_below: use_standard_tray
+        bare: true
 - id: ctx_near_client_call
   family: CTX-NEAR
   kind: context
@@ -9908,6 +9936,7 @@ items:
         - euro
         above: request_board_approval
         at_or_below: request_department_approval
+        bare: true
 - id: ctx_update_budget
   family: CTX-UPDATE
   kind: context
@@ -10016,6 +10045,7 @@ items:
         - euro
         above: request_board_approval
         at_or_below: request_department_approval
+        bare: true
 - id: ctx_near_room
   family: CTX-NEAR
   kind: context
@@ -10295,6 +10325,7 @@ items:
         - covers
         above: order_from_large_events_caterer
         at_or_below: order_from_standard_caterer
+        bare: false
 - id: ctx_update_catering
   family: CTX-UPDATE
   kind: context
@@ -10400,6 +10431,7 @@ items:
         - covers
         above: order_from_large_events_caterer
         at_or_below: order_from_standard_caterer
+        bare: false
 - id: contested_remote_work
   family: CONTESTED
   kind: contested
